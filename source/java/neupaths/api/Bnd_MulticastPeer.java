@@ -82,6 +82,23 @@ final class Bnd_MulticastPeer extends Bnd_Binder
                             tfe);
     }
 
+    // Parse TTL from synapse name
+    ttl = 1;
+    if (synName.optionCount() == 3)
+    {
+      try
+      {
+        ttl = Integer.parseInt(synName.getOption(2));
+
+        if (ttl < 0 || ttl > 255)
+          ttl = 1;
+      }
+      catch (NumberFormatException nfe)
+      {
+        ttl = 1;
+      }
+    }
+    
     //-------------------------------------------------------------------------
     // Initialize threads
     //-------------------------------------------------------------------------
@@ -182,6 +199,9 @@ final class Bnd_MulticastPeer extends Bnd_Binder
         // Connect to multicast group
         sendSynapse.connect(groupAddress);
 
+        // Set the TTL
+        ((Syn_InetDatagramChannel)sendSynapse).setLifespan(ttl);
+        
         // Use the synapse type and port from group address to create
         // a receiveAddress (i.e. listen on INADDR_ANY for the given port)
         Syn_Address receiveAddress =
@@ -192,9 +212,7 @@ final class Bnd_MulticastPeer extends Bnd_Binder
         receiveSynapse.open(receiveAddress);
 
         // Join the multicast group
-        Syn_InetDatagramChannel mcastReceiveSynapse =
-            (Syn_InetDatagramChannel) receiveSynapse;
-        mcastReceiveSynapse.join(groupAddress);
+        ((Syn_InetDatagramChannel)receiveSynapse).join(groupAddress);
 
         setPeerInfo(receiveSynapse.getInstanceID(),
                     new Bnd_PeerInfo(instanceID,
@@ -271,6 +289,7 @@ final class Bnd_MulticastPeer extends Bnd_Binder
   private Syn_Address groupAddress;
   private Syn_Synapse sendSynapse;
   private Syn_Synapse receiveSynapse;
+  private int ttl;
 
   private PeerThread peerThread;
   private SafeBoolean terminatePeer;

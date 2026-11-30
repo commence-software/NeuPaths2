@@ -234,11 +234,30 @@ public class SynapseTestTool
       }
       else // MULTICAST
       {
+        int ttl = 1;
+        if (synapseName.optionCount() == 3)
+        {
+          try
+          {
+            ttl = Integer.parseInt(synapseName.getOption(2));
+    
+            if (ttl < 0 || ttl > 255)
+              ttl = 1;
+          }
+          catch (NumberFormatException nfe)
+          {
+            ttl = 1;
+          }
+        }
+        
         // Open the synapse (bind to listen address)
         synapse.open(null);
         
         // Connect to multicast group
         synapse.connect(synapseAddress);
+        
+        // Set the TTL
+        ((Syn_InetDatagramChannel)synapse).setLifespan(ttl);
         
         // Create peer synapse
         Syn_Synapse peer = Syn_Factory.createSynapse(synapseAddress);
@@ -253,13 +272,9 @@ public class SynapseTestTool
         peer.open(listenAddress);
 
         // Join the multicast group
-        Syn_InetDatagramChannel mcastSynapse =
-            (Syn_InetDatagramChannel) peer;
-        mcastSynapse.join(synapseAddress);
+        ((Syn_InetDatagramChannel)peer).join(synapseAddress);
         
         // Send our name
-        mcastSynapse = (Syn_InetDatagramChannel) synapse;
-        mcastSynapse.setLifespan(3);
         synapse.send(synapse.getLocalName() + " joined the group");
         
         while (true)
@@ -276,9 +291,9 @@ public class SynapseTestTool
         }
       }
     }
-    catch (Excp_NeuPaths be)
+    catch (Excp_NeuPaths ne)
     {
-      System.out.println("ERROR: Test failed: " + be);
+      System.out.println("ERROR: Test failed: " + ne);
     }
   }
 }

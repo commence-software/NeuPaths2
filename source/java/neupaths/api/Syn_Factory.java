@@ -155,7 +155,7 @@ final class Syn_Factory
         address = defaultSocketAddress(StandardProtocolFamily.INET).getAddress().getHostAddress();
       }
     }
-    else if (synName.optionCount() == 2)
+    else if (synName.optionCount() >= 2 && synName.optionCount() <= 3)
     {
       address = synName.getOption(1);
 
@@ -263,6 +263,12 @@ final class Syn_Factory
       newOptions.addLast(synName.getOption(0));  // port in first option
       newOptions.addLast(address);
     }
+    else if (synName.optionCount() >= 1 && synName.optionCount() <= 3)
+    {
+      newOptions.addLast(synName.getOption(0));  // port in first option
+      newOptions.addLast(address);
+      newOptions.addLast(synName.getOption(2));
+    }
     else
     {
       throw new Excp_SynapseFatal("Malformed synapse name: '" +
@@ -309,6 +315,12 @@ final class Syn_Factory
     {
       newOptions.addLast(Integer.toString(port));
       newOptions.addLast(synName.getOption(1));
+    }
+    else if (synName.optionCount() == 3)
+    {
+      newOptions.addLast(Integer.toString(port));
+      newOptions.addLast(synName.getOption(1));
+      newOptions.addLast(synName.getOption(2));
     }
     else
     {
@@ -719,7 +731,7 @@ final class Syn_Factory
     String portField = null;
     String addrField = null;
 
-    if (synName.optionCount() == 2)  // Address specified
+    if (synName.optionCount() >= 2)  // Address specified
     {
       portField = synName.getOption(0);
       addrField = synName.getOption(1);

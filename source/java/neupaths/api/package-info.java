@@ -191,6 +191,7 @@
  * <ul>
  * <p>
  * Network#Multicast#Peer#<i>domain</i>#<i>port</i>#<i>multicast_group</i><br>
+ * Network#Multicast#Peer#<i>domain</i>#<i>port</i>#<i>multicast_group</i>#<i>ttl</i><br>
  * </p>
  * <table cellspacing=10>
  * <tr valign=top>
@@ -203,7 +204,11 @@
  * </tr>
  * <tr valign=top>
  * <td><i>multicast_group</i></td>
- * <td>IPv4 or IPv6 address of the multicast group.
+ * <td>IPv4 or IPv6 address of the multicast group.</td>
+ * </tr>
+ * <tr valign=top>
+ * <td><i>ttl</i></td>
+ * <td>Multicast TTL (numeric value between 1 and 255.)</td>
  * </tr>
  * </table>
  * </ul>

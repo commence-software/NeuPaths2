@@ -102,9 +102,14 @@ public class CellClusterDaemon
   {
     byte[] cryptoKey = null;
     String statusSynapse = "none";
+    boolean runtimeLoggingSpecified = false;
+    boolean traceLoggingSpecified = false;
     
     PropertySet arguments =
-      CommandLine.parse(args, new String[] {"k", "key", "s", "status"});
+      CommandLine.parse(args, new String[] {"k", "key",
+                                            "s", "status",
+                                            "r", "runtime",
+                                            "t", "trace"});
     
     if (arguments == null)
     {
@@ -159,6 +164,16 @@ public class CellClusterDaemon
       }
     }
       
+    if (arguments.contains("r") || arguments.contains("runtime"))
+    {
+      runtimeLoggingSpecified = true;
+    }
+
+    if (arguments.contains("t") || arguments.contains("trace"))
+    {
+      traceLoggingSpecified = true;
+    }
+
     int optCnt = arguments.get("optCnt");
 
     if (optCnt < 3)
@@ -202,18 +217,15 @@ public class CellClusterDaemon
       SynapseSpec internalPeerSynapse = new SynapseSpec(internalSynapseName);
       internalPeerSynapse.toggleMode();
 
-      // Create the daemon activator
-      DaemonCmdActv activator = new DaemonCmdActv();
-
       // Create the daemon cell
       LogicCell daemonCell =
           new LogicCell(daemonName + "_" + uuid,
                         new String[] {
-                            daemonSynapseSpec.toString(),
-                            internalSynapseName
+                          daemonSynapseSpec.toString(),
+                          internalSynapseName
                         },
                         new Activator[] {
-                            activator
+                          new DaemonCmdActv()
                         },
                         cryptoKey);
 
@@ -225,8 +237,11 @@ public class CellClusterDaemon
       // Make sure global subscriptions don't leak out of daemon
       daemonCell.disableGlobalSubscriptionPropagation();
 
-      //daemonCell.enableSystemLogging();
-      //daemonCell.enableDebugOutputLogging();
+      if (runtimeLoggingSpecified)
+        daemonCell.enableRuntimeLogging();
+      
+      if (traceLoggingSpecified)
+        daemonCell.enableTraceLogging();
 
       // Create the event cell
       EventCell eventCell = new EventCell("DaemonEvents",
@@ -250,7 +265,7 @@ public class CellClusterDaemon
       {
         try
         {
-          Thread.sleep(10000);
+          Thread.sleep(10_000);
         }
         catch (InterruptedException ie)
         {

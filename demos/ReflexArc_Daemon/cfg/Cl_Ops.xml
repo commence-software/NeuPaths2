@@ -1,0 +1,8 @@
+<cell_cluster>
+  <name>Cl_Ops</name>
+  <cell_definitions>
+    <cell_definition>OpsRouter.xml</cell_definition>
+    <cell_definition>OpsTrend.xml</cell_definition>
+    <cell_definition>OpsEvents.xml</cell_definition>
+  </cell_definitions>
+</cell_cluster>

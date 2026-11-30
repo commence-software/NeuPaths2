@@ -1,0 +1,13 @@
+<logic_cell>
+  <name>ZA_Acoustic</name>
+  <synapses>
+    <synapse>Network#Stream#Peer#Zone_A#30011</synapse>
+  </synapses>
+  <activators>
+    <activator>
+      <class>AcousticSim</class>
+      <default/>
+    </activator>
+  </activators>
+  <pulse_interval_ms>250</pulse_interval_ms>
+</logic_cell>

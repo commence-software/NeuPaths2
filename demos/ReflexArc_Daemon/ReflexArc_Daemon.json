@@ -1,0 +1,341 @@
+{
+  "Format": "neupaths-topology/1",
+  "Generated": "Fri Nov 13 08:34:23 EST 2026",
+  "Source": "-d",
+
+  "Cells": [
+      { "Name": "OpsRouter", "Type": "Router" }
+    , { "Name": "OpsTrend", "Type": "Logic" }
+    , { "Name": "OpsEvents", "Type": "Event" }
+    , { "Name": "OpsConsoleIn", "Type": "Injector" }
+    , { "Name": "OpsConsoleOut", "Type": "Extractor" }
+    , { "Name": "ZA_Bridge1", "Type": "Bridge" }
+    , { "Name": "ZA_Bridge2", "Type": "Bridge" }
+    , { "Name": "ZA_Router", "Type": "Router" }
+    , { "Name": "ZA_Events", "Type": "Event" }
+    , { "Name": "ZA_Valve", "Type": "Logic" }
+    , { "Name": "ZA_Flow", "Type": "Logic" }
+    , { "Name": "ZA_Pressure", "Type": "Logic" }
+    , { "Name": "ZA_Reflex", "Type": "Logic" }
+    , { "Name": "ZA_Acoustic", "Type": "Logic" }
+    , { "Name": "ZB_Bridge1", "Type": "Bridge" }
+    , { "Name": "ZB_Bridge2", "Type": "Bridge" }
+    , { "Name": "ZB_Router", "Type": "Router" }
+    , { "Name": "ZB_Events", "Type": "Event" }
+    , { "Name": "ZB_Valve", "Type": "Logic" }
+    , { "Name": "ZB_Flow", "Type": "Logic" }
+    , { "Name": "ZB_Pressure", "Type": "Logic" }
+    , { "Name": "ZB_Reflex", "Type": "Logic" }
+    , { "Name": "ZB_Acoustic", "Type": "Logic" }
+  ],
+
+  "Dataflow": [
+      { "From": "ZA_Flow", "Transmitter": "Flow",
+        "To": "OpsTrend", "Receptor": "Flow",
+        "Domain": "Ops", "Activator": "TrendAnalyzer" }
+    , { "From": "ZB_Flow", "Transmitter": "Flow",
+        "To": "OpsTrend", "Receptor": "Flow",
+        "Domain": "Ops", "Activator": "TrendAnalyzer" }
+    , { "From": "ZA_Pressure", "Transmitter": "Pressure",
+        "To": "OpsTrend", "Receptor": "Pressure",
+        "Domain": "Ops", "Activator": "TrendAnalyzer" }
+    , { "From": "ZB_Pressure", "Transmitter": "Pressure",
+        "To": "OpsTrend", "Receptor": "Pressure",
+        "Domain": "Ops", "Activator": "TrendAnalyzer" }
+    , { "From": "OpsTrend", "Transmitter": "Trend",
+        "To": "OpsConsoleOut", "Receptor": "Trend",
+        "Domain": "Ops", "Activator": null }
+    , { "From": "ZA_Reflex", "Transmitter": "Anomaly",
+        "To": "OpsConsoleOut", "Receptor": "Anomaly",
+        "Domain": "Ops", "Activator": null }
+    , { "From": "ZA_Reflex", "Transmitter": "SensorAlarm",
+        "To": "OpsConsoleOut", "Receptor": "SensorAlarm",
+        "Domain": "Ops", "Activator": null }
+    , { "From": "ZA_Reflex", "Transmitter": "Leak",
+        "To": "OpsConsoleOut", "Receptor": "Leak",
+        "Domain": "Ops", "Activator": null }
+    , { "From": "ZB_Reflex", "Transmitter": "Anomaly",
+        "To": "OpsConsoleOut", "Receptor": "Anomaly",
+        "Domain": "Ops", "Activator": null }
+    , { "From": "ZB_Reflex", "Transmitter": "SensorAlarm",
+        "To": "OpsConsoleOut", "Receptor": "SensorAlarm",
+        "Domain": "Ops", "Activator": null }
+    , { "From": "ZB_Reflex", "Transmitter": "Leak",
+        "To": "OpsConsoleOut", "Receptor": "Leak",
+        "Domain": "Ops", "Activator": null }
+    , { "From": "OpsConsoleIn", "Transmitter": "ValveCmd",
+        "To": "ZA_Bridge1", "Receptor": "ValveCmd",
+        "Domain": "Ops", "Activator": null }
+    , { "From": "ZA_Valve", "Transmitter": "ValveState",
+        "To": "ZA_Bridge1", "Receptor": "ValveState",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "ZA_Flow", "Transmitter": "Flow",
+        "To": "ZA_Bridge1", "Receptor": "Flow",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "ZA_Pressure", "Transmitter": "Pressure",
+        "To": "ZA_Bridge1", "Receptor": "Pressure",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "ZA_Reflex", "Transmitter": "Anomaly",
+        "To": "ZA_Bridge1", "Receptor": "Anomaly",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "ZA_Reflex", "Transmitter": "SensorAlarm",
+        "To": "ZA_Bridge1", "Receptor": "SensorAlarm",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "ZA_Reflex", "Transmitter": "Leak",
+        "To": "ZA_Bridge1", "Receptor": "Leak",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "ZA_Acoustic", "Transmitter": "Acoustic",
+        "To": "ZA_Bridge1", "Receptor": "Acoustic",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "OpsConsoleIn", "Transmitter": "ValveCmd",
+        "To": "ZA_Bridge2", "Receptor": "ValveCmd",
+        "Domain": "Ops", "Activator": null }
+    , { "From": "ZA_Valve", "Transmitter": "ValveState",
+        "To": "ZA_Bridge2", "Receptor": "ValveState",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "ZA_Flow", "Transmitter": "Flow",
+        "To": "ZA_Bridge2", "Receptor": "Flow",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "ZA_Pressure", "Transmitter": "Pressure",
+        "To": "ZA_Bridge2", "Receptor": "Pressure",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "ZA_Reflex", "Transmitter": "Anomaly",
+        "To": "ZA_Bridge2", "Receptor": "Anomaly",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "ZA_Reflex", "Transmitter": "SensorAlarm",
+        "To": "ZA_Bridge2", "Receptor": "SensorAlarm",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "ZA_Reflex", "Transmitter": "Leak",
+        "To": "ZA_Bridge2", "Receptor": "Leak",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "ZA_Acoustic", "Transmitter": "Acoustic",
+        "To": "ZA_Bridge2", "Receptor": "Acoustic",
+        "Domain": "Zone_A", "Activator": null }
+    , { "From": "OpsConsoleIn", "Transmitter": "ValveCmd",
+        "To": "ZA_Valve", "Receptor": "Cmd",
+        "Domain": "Zone_A", "Activator": "ValveActuator" }
+    , { "From": "ZA_Reflex", "Transmitter": "ValveCmd",
+        "To": "ZA_Valve", "Receptor": "Cmd",
+        "Domain": "Zone_A", "Activator": "ValveActuator" }
+    , { "From": "ZA_Valve", "Transmitter": "Pulse",
+        "To": "ZA_Valve", "Receptor": "Pulse",
+        "Domain": "__INTERNAL__", "Activator": "ValveHeartbeat" }
+    , { "From": "ZA_Flow", "Transmitter": "Pulse",
+        "To": "ZA_Flow", "Receptor": "Pulse",
+        "Domain": "__INTERNAL__", "Activator": "FlowSim" }
+    , { "From": "ZA_Pressure", "Transmitter": "Pulse",
+        "To": "ZA_Pressure", "Receptor": "Pulse",
+        "Domain": "__INTERNAL__", "Activator": "PressureSim" }
+    , { "From": "ZA_Pressure", "Transmitter": "Pressure",
+        "To": "ZA_Reflex", "Receptor": "Pressure",
+        "Domain": "Zone_A", "Activator": "BurstDetector" }
+    , { "From": "ZA_Flow", "Transmitter": "Flow",
+        "To": "ZA_Reflex", "Receptor": "Flow",
+        "Domain": "Zone_A", "Activator": "BurstDetector" }
+    , { "From": "ZA_Reflex", "Transmitter": "Pulse",
+        "To": "ZA_Reflex", "Receptor": "Pulse",
+        "Domain": "__INTERNAL__", "Activator": "Watchdog" }
+    , { "From": "ZA_Acoustic", "Transmitter": "Acoustic",
+        "To": "ZA_Reflex", "Receptor": "Reading",
+        "Domain": "Zone_A", "Activator": "AcousticTracker" }
+    , { "From": "ZA_Valve", "Transmitter": "ValveState",
+        "To": "ZA_Reflex", "Receptor": "ValveState",
+        "Domain": "Zone_A", "Activator": "ValveGuard" }
+    , { "From": "ZA_Pressure", "Transmitter": "Pressure",
+        "To": "ZA_Reflex", "Receptor": "Pressure",
+        "Domain": "Zone_A", "Activator": "LeakLocalizer" }
+    , { "From": "ZA_Flow", "Transmitter": "Flow",
+        "To": "ZA_Reflex", "Receptor": "Flow",
+        "Domain": "Zone_A", "Activator": "LeakLocalizer" }
+    , { "From": "ZA_Reflex", "Transmitter": "Anomaly",
+        "To": "ZA_Reflex", "Receptor": "Anomaly",
+        "Domain": "__INTERNAL__", "Activator": "ValveGuard" }
+    , { "From": "ZA_Acoustic", "Transmitter": "Acoustic",
+        "To": "ZA_Reflex", "Receptor": "Acoustic",
+        "Domain": "Zone_A", "Activator": "LeakLocalizer" }
+    , { "From": "ZA_Pressure", "Transmitter": "Pressure",
+        "To": "ZA_Reflex", "Receptor": "Reading",
+        "Domain": "Zone_A", "Activator": "PressureTracker" }
+    , { "From": "ZA_Flow", "Transmitter": "Flow",
+        "To": "ZA_Reflex", "Receptor": "Reading",
+        "Domain": "Zone_A", "Activator": "FlowTracker" }
+    , { "From": "ZA_Acoustic", "Transmitter": "Pulse",
+        "To": "ZA_Acoustic", "Receptor": "Pulse",
+        "Domain": "__INTERNAL__", "Activator": "AcousticSim" }
+    , { "From": "OpsConsoleIn", "Transmitter": "ValveCmd",
+        "To": "ZB_Bridge1", "Receptor": "ValveCmd",
+        "Domain": "Ops", "Activator": null }
+    , { "From": "ZB_Valve", "Transmitter": "ValveState",
+        "To": "ZB_Bridge1", "Receptor": "ValveState",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "ZB_Flow", "Transmitter": "Flow",
+        "To": "ZB_Bridge1", "Receptor": "Flow",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "ZB_Pressure", "Transmitter": "Pressure",
+        "To": "ZB_Bridge1", "Receptor": "Pressure",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "ZB_Reflex", "Transmitter": "Anomaly",
+        "To": "ZB_Bridge1", "Receptor": "Anomaly",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "ZB_Reflex", "Transmitter": "SensorAlarm",
+        "To": "ZB_Bridge1", "Receptor": "SensorAlarm",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "ZB_Reflex", "Transmitter": "Leak",
+        "To": "ZB_Bridge1", "Receptor": "Leak",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "ZB_Acoustic", "Transmitter": "Acoustic",
+        "To": "ZB_Bridge1", "Receptor": "Acoustic",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "OpsConsoleIn", "Transmitter": "ValveCmd",
+        "To": "ZB_Bridge2", "Receptor": "ValveCmd",
+        "Domain": "Ops", "Activator": null }
+    , { "From": "ZB_Valve", "Transmitter": "ValveState",
+        "To": "ZB_Bridge2", "Receptor": "ValveState",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "ZB_Flow", "Transmitter": "Flow",
+        "To": "ZB_Bridge2", "Receptor": "Flow",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "ZB_Pressure", "Transmitter": "Pressure",
+        "To": "ZB_Bridge2", "Receptor": "Pressure",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "ZB_Reflex", "Transmitter": "Anomaly",
+        "To": "ZB_Bridge2", "Receptor": "Anomaly",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "ZB_Reflex", "Transmitter": "SensorAlarm",
+        "To": "ZB_Bridge2", "Receptor": "SensorAlarm",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "ZB_Reflex", "Transmitter": "Leak",
+        "To": "ZB_Bridge2", "Receptor": "Leak",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "ZB_Acoustic", "Transmitter": "Acoustic",
+        "To": "ZB_Bridge2", "Receptor": "Acoustic",
+        "Domain": "Zone_B", "Activator": null }
+    , { "From": "OpsConsoleIn", "Transmitter": "ValveCmd",
+        "To": "ZB_Valve", "Receptor": "Cmd",
+        "Domain": "Zone_A", "Activator": "ValveActuator" }
+    , { "From": "ZA_Reflex", "Transmitter": "ValveCmd",
+        "To": "ZB_Valve", "Receptor": "Cmd",
+        "Domain": "Zone_A", "Activator": "ValveActuator" }
+    , { "From": "ZB_Valve", "Transmitter": "Pulse",
+        "To": "ZB_Valve", "Receptor": "Pulse",
+        "Domain": "__INTERNAL__", "Activator": "ValveHeartbeat" }
+    , { "From": "ZB_Flow", "Transmitter": "Pulse",
+        "To": "ZB_Flow", "Receptor": "Pulse",
+        "Domain": "__INTERNAL__", "Activator": "FlowSim" }
+    , { "From": "ZB_Pressure", "Transmitter": "Pulse",
+        "To": "ZB_Pressure", "Receptor": "Pulse",
+        "Domain": "__INTERNAL__", "Activator": "PressureSim" }
+    , { "From": "ZA_Pressure", "Transmitter": "Pressure",
+        "To": "ZB_Reflex", "Receptor": "Pressure",
+        "Domain": "Zone_A", "Activator": "BurstDetector" }
+    , { "From": "ZA_Flow", "Transmitter": "Flow",
+        "To": "ZB_Reflex", "Receptor": "Flow",
+        "Domain": "Zone_A", "Activator": "BurstDetector" }
+    , { "From": "ZB_Reflex", "Transmitter": "Pulse",
+        "To": "ZB_Reflex", "Receptor": "Pulse",
+        "Domain": "__INTERNAL__", "Activator": "Watchdog" }
+    , { "From": "ZA_Acoustic", "Transmitter": "Acoustic",
+        "To": "ZB_Reflex", "Receptor": "Reading",
+        "Domain": "Zone_A", "Activator": "AcousticTracker" }
+    , { "From": "ZA_Valve", "Transmitter": "ValveState",
+        "To": "ZB_Reflex", "Receptor": "ValveState",
+        "Domain": "Zone_A", "Activator": "ValveGuard" }
+    , { "From": "ZA_Pressure", "Transmitter": "Pressure",
+        "To": "ZB_Reflex", "Receptor": "Pressure",
+        "Domain": "Zone_A", "Activator": "LeakLocalizer" }
+    , { "From": "ZA_Flow", "Transmitter": "Flow",
+        "To": "ZB_Reflex", "Receptor": "Flow",
+        "Domain": "Zone_A", "Activator": "LeakLocalizer" }
+    , { "From": "ZB_Reflex", "Transmitter": "Anomaly",
+        "To": "ZB_Reflex", "Receptor": "Anomaly",
+        "Domain": "__INTERNAL__", "Activator": "ValveGuard" }
+    , { "From": "ZA_Acoustic", "Transmitter": "Acoustic",
+        "To": "ZB_Reflex", "Receptor": "Acoustic",
+        "Domain": "Zone_A", "Activator": "LeakLocalizer" }
+    , { "From": "ZA_Pressure", "Transmitter": "Pressure",
+        "To": "ZB_Reflex", "Receptor": "Reading",
+        "Domain": "Zone_A", "Activator": "PressureTracker" }
+    , { "From": "ZA_Flow", "Transmitter": "Flow",
+        "To": "ZB_Reflex", "Receptor": "Reading",
+        "Domain": "Zone_A", "Activator": "FlowTracker" }
+    , { "From": "ZB_Acoustic", "Transmitter": "Pulse",
+        "To": "ZB_Acoustic", "Receptor": "Pulse",
+        "Domain": "__INTERNAL__", "Activator": "AcousticSim" }
+  ],
+
+  "Synapses": [
+      { "Name": "Network#Stream#Ops#30003",
+        "Scope": "Network", "Type": "Stream",
+        "Domain": "Ops", "Address": "30003",
+        "Listener": "OpsRouter",
+        "Peers": [
+            "OpsTrend"
+          , "OpsEvents"
+          , "OpsConsoleIn"
+          , "OpsConsoleOut"
+        ]
+      }
+    , { "Name": "Network#Stream#Ops#30001",
+        "Scope": "Network", "Type": "Stream",
+        "Domain": "Ops", "Address": "30001",
+        "Listener": "OpsRouter",
+        "Peers": [
+            "ZA_Bridge1"
+          , "ZB_Bridge1"
+        ]
+      }
+    , { "Name": "Network#Stream#Ops#30002",
+        "Scope": "Network", "Type": "Stream",
+        "Domain": "Ops", "Address": "30002",
+        "Listener": "OpsRouter",
+        "Peers": [
+            "ZA_Bridge2"
+          , "ZB_Bridge2"
+        ]
+      }
+    , { "Name": "Network#Stream#Zone_A#30011",
+        "Scope": "Network", "Type": "Stream",
+        "Domain": "Zone_A", "Address": "30011",
+        "Listener": "ZA_Router",
+        "Peers": [
+            "ZA_Events"
+          , "ZA_Valve"
+          , "ZA_Flow"
+          , "ZA_Pressure"
+          , "ZA_Reflex"
+          , "ZA_Acoustic"
+        ]
+      }
+    , { "Name": "Network#Stream#Zone_A#30010",
+        "Scope": "Network", "Type": "Stream",
+        "Domain": "Zone_A", "Address": "30010",
+        "Listener": "ZA_Router",
+        "Peers": [
+            "ZA_Bridge1"
+          , "ZA_Bridge2"
+        ]
+      }
+    , { "Name": "Network#Stream#Zone_B#30021",
+        "Scope": "Network", "Type": "Stream",
+        "Domain": "Zone_B", "Address": "30021",
+        "Listener": "ZB_Router",
+        "Peers": [
+            "ZB_Events"
+          , "ZB_Valve"
+          , "ZB_Flow"
+          , "ZB_Pressure"
+          , "ZB_Reflex"
+          , "ZB_Acoustic"
+        ]
+      }
+    , { "Name": "Network#Stream#Zone_B#30020",
+        "Scope": "Network", "Type": "Stream",
+        "Domain": "Zone_B", "Address": "30020",
+        "Listener": "ZB_Router",
+        "Peers": [
+            "ZB_Bridge1"
+          , "ZB_Bridge2"
+        ]
+      }
+  ]
+}

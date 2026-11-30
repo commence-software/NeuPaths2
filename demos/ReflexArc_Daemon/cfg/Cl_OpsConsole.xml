@@ -1,0 +1,7 @@
+<cell_cluster>
+  <name>Cl_OpsConsole</name>
+  <cell_definitions>
+    <cell_definition>OpsConsoleIn.xml</cell_definition>
+    <cell_definition>OpsConsoleOut.xml</cell_definition>
+  </cell_definitions>
+</cell_cluster>

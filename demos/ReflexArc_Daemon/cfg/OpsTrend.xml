@@ -1,0 +1,12 @@
+<logic_cell>
+  <name>OpsTrend</name>
+  <synapses>
+    <synapse>Network#Stream#Peer#Ops#30002#localhost</synapse>
+  </synapses>
+  <activators>
+    <activator>
+      <class>TrendAnalyzer</class>
+      <default/>
+    </activator>
+  </activators>
+</logic_cell>

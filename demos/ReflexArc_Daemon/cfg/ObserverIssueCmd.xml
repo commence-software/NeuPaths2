@@ -1,0 +1,10 @@
+<injector_cell>
+  <name>ObserverIssueCmd</name>
+  <synapses>
+    <synapse>Network#Stream#Peer#Control#40012</synapse>
+  </synapses>
+  <transmitter>
+    <name>Command</name>
+    <stimulus_class>neupaths.stim.StringStimulus</stimulus_class>
+  </transmitter>
+</injector_cell>

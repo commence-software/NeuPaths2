@@ -1,0 +1,13 @@
+<logic_cell>
+  <name>ZA_Flow</name>
+  <synapses>
+    <synapse>Network#Stream#Peer#Zone_A#30011#localhost</synapse>
+  </synapses>
+  <activators>
+    <activator>
+      <class>FlowSim</class>
+      <default/>
+    </activator>
+  </activators>
+  <pulse_interval_ms>250</pulse_interval_ms>
+</logic_cell>

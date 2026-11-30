@@ -1,0 +1,7 @@
+<router_cell>
+  <name>ZA_Router</name>
+  <synapses>
+    <synapse>Network#Stream#Listener#Zone_A#30010</synapse>
+    <synapse>Network#Stream#Listener#Zone_A#30011</synapse>
+  </synapses>
+</router_cell>

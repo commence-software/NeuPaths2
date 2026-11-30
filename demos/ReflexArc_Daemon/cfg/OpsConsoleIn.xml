@@ -1,0 +1,10 @@
+<injector_cell>
+  <name>OpsConsoleIn</name>
+  <synapses>
+    <synapse>Network#Stream#Peer#Ops#30003</synapse>
+  </synapses>
+  <transmitter>
+    <name>ValveCmd</name>
+    <stimulus_class>ValveCmdStim</stimulus_class>
+  </transmitter>
+</injector_cell>

@@ -1,0 +1,13 @@
+<cell_cluster>
+  <name>Cl_ZoneA</name>
+  <cell_definitions>
+    <cell_definition>ZA_Router.xml</cell_definition>
+    <cell_definition>ZA_Events.xml</cell_definition>
+    <cell_definition>ZA_Valve.xml</cell_definition>
+    <cell_definition>ZA_Flow.xml</cell_definition>
+    <cell_definition>ZA_Pressure.xml</cell_definition>
+    <cell_definition>ZA_Reflex.xml</cell_definition>
+    <cell_definition>ZA_Bridge1.xml</cell_definition>
+    <cell_definition>ZA_Bridge2.xml</cell_definition>
+  </cell_definitions>
+</cell_cluster>

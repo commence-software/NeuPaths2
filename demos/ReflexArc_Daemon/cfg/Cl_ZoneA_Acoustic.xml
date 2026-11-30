@@ -1,0 +1,6 @@
+<cell_cluster>
+  <name>Cl_ZoneA_Acoustic</name>
+  <cell_definitions>
+    <cell_definition>ZA_Acoustic.xml</cell_definition>
+  </cell_definitions>
+</cell_cluster>

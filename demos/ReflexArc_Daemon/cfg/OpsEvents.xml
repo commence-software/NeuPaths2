@@ -1,0 +1,5 @@
+<event_cell>
+  <name>OpsEvents</name>
+  <synapse>Network#Stream#Peer#Ops#30002#localhost</synapse>
+  <output_file>out/Ops_events.out</output_file>
+</event_cell>

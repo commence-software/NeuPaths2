@@ -1,0 +1,11 @@
+<extractor_cell>
+  <name>ObserverPressure</name>
+  <synapses>
+    <synapse>Network#Stream#Listener#Observer#40013</synapse>
+  </synapses>
+  <subscription>
+    <cell_name>.*_Pressure</cell_name>
+    <transmitter_name>Pressure</transmitter_name>
+    <domain>Observer</domain>
+  </subscription>
+</extractor_cell>

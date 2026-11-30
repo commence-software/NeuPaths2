@@ -1,0 +1,11 @@
+<extractor_cell>
+  <name>ObserverFlow</name>
+  <synapses>
+    <synapse>Network#Stream#Listener#Observer#40011</synapse>
+  </synapses>
+  <subscription>
+    <cell_name>.*_Flow</cell_name>
+    <transmitter_name>Flow</transmitter_name>
+    <domain>Observer</domain>
+  </subscription>
+</extractor_cell>

@@ -1,0 +1,5 @@
+<event_cell>
+  <name>ZA_Events</name>
+  <synapse>Network#Stream#Peer#Zone_A#30011#localhost</synapse>
+  <output_file>out/ZA_events.out</output_file>
+</event_cell>

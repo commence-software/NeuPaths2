@@ -6,6 +6,7 @@ package neupaths.util;
 import neupaths.api.*;
 
 import java.io.File;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -38,7 +39,7 @@ class DaemonCmdActv extends Activator
                                         TransactionFilter.DISABLED)
           });
 
-    clusters = new HashMap<>();
+    clusters = Collections.synchronizedMap(new HashMap<String, CellCluster>());
   }
 
   @Override
@@ -47,6 +48,13 @@ class DaemonCmdActv extends Activator
     daemonName = getProperty("daemonName");
     daemonID = UUID.fromString(getProperty("daemonID"));
     configTopDir = getProperty("configTopDir");
+    statusSynapse = getProperty("statusSynapse");
+
+    if (!statusSynapse.equals("none"))
+    {
+      statThread = new StatusThread(daemonName, statusSynapse);
+      statThread.start();
+    }
   }
 
   @Override
@@ -73,7 +81,8 @@ class DaemonCmdActv extends Activator
                              false,
                              false,
                              false,
-                             false));
+                             false,
+                             null));
 
       setStimulus(Daemon.COMMAND_RSP_TRANSMITTER, resp, cmd.getTransactionID());
     }
@@ -83,23 +92,27 @@ class DaemonCmdActv extends Activator
       {
         case DISCOVER_CLUSTER:
           resp = new DaemonCmdRespStim();
-    
-          for (CellCluster clust : clusters.values())
+
+          synchronized (clusters)
           {
-            resp.records.addLast(
-                new DaemonCellInfo(daemonName,
-                                   daemonID,
-                                   NeuPathsRuntime.VERSION,
-                                   clust.getName(),
-                                   clust.getInstanceID(),
-                                   "",
-                                   clust.getInstanceID(),
-                                   CellType.BRIDGE,
-                                   CellState.ONLINE,
-                                   false,
-                                   false,
-                                   false,
-                                   false));
+            for (CellCluster clust : clusters.values())
+            {
+              resp.records.addLast(
+                  new DaemonCellInfo(daemonName,
+                                     daemonID,
+                                     NeuPathsRuntime.VERSION,
+                                     clust.getName(),
+                                     clust.getInstanceID(),
+                                     "",
+                                     clust.getInstanceID(),
+                                     CellType.BRIDGE,
+                                     CellState.ONLINE,
+                                     false,
+                                     false,
+                                     false,
+                                     false,
+                                     null));
+            }
           }
     
           setStimulus(Daemon.COMMAND_RSP_TRANSMITTER, resp, cmd.getTransactionID());
@@ -131,14 +144,53 @@ class DaemonCmdActv extends Activator
                                      cell.isLoggingEnabled(),
                                      cell.isTraceLoggingEnabled(),
                                      cell.isDebugLoggingEnabled(),
-                                     cell.isRuntimeLoggingEnabled()));
+                                     cell.isRuntimeLoggingEnabled(),
+                                     cell.retrieveStatistics()));
             }
           }
 
           setStimulus(Daemon.COMMAND_RSP_TRANSMITTER, resp, cmd.getTransactionID());
           break;
 
-        case QUERY:
+        case QUERY_CELL:
+          resp = new DaemonCmdRespStim();
+          cluster = clusters.get(cmd.clusterName);
+
+          if (cluster == null)
+          {
+            resp.succeeded = false;
+            resp.errorInfo = "Cluster does not exist";
+          }
+          else
+          {
+            Cell cell = cluster.getCell(cmd.cellName);
+
+            if (cell == null)
+            {
+              resp.succeeded = false;
+              resp.errorInfo = "Cell does not exist";
+            }
+            else
+            {
+              resp.records.addLast(
+                  new DaemonCellInfo(daemonName,
+                                     daemonID,
+                                     NeuPathsRuntime.VERSION,
+                                     cluster.getName(),
+                                     cluster.getInstanceID(),
+                                     cell.getName(),
+                                     cell.getInstanceID(),
+                                     cell.getType(),
+                                     cell.getState(),
+                                     cell.isLoggingEnabled(),
+                                     cell.isTraceLoggingEnabled(),
+                                     cell.isDebugLoggingEnabled(),
+                                     cell.isRuntimeLoggingEnabled(),
+                                     cell.retrieveStatistics()));
+            }
+          }
+
+          setStimulus(Daemon.COMMAND_RSP_TRANSMITTER, resp, cmd.getTransactionID());
           break;
 
         case DEPLOY_CLUSTER:
@@ -344,8 +396,106 @@ class DaemonCmdActv extends Activator
     setStimulus(Daemon.COMMAND_RSP_TRANSMITTER, resp, transactionID);
   }
 
+  private final class StatusThread extends Thread
+  {
+    StatusThread (String daemonName, String statusSynapse)
+    {
+      super(daemonName + "Status Thread");
+      setDaemon(true);
+
+      cellStates = new HashMap<UUID, CellState>();
+
+      stateInjector =
+        new InjectorCell("CellStateInjector",
+                         statusSynapse,
+                         new TransmitterSpec("StateChange",
+                                             CellStateChangeStim.TYPE_ID),
+                         null);
+      stateInjector.start();
+                         
+      statsInjector =
+        new InjectorCell("CellStatisticsInjector",
+                         statusSynapse,
+                         new TransmitterSpec("Statistics",
+                                             CellStatisticsStim.TYPE_ID),
+                         null);
+      statsInjector.start();
+    }
+
+    public void run ()
+    {
+      long tick = 0L;
+
+      // First useful statistics aren't available for 1 min
+      try { Thread.sleep(60_000L); } catch (InterruptedException ie) {}
+      
+      while (true)
+      {
+        try
+        {
+          Thread.sleep(500);
+
+          tick++;
+          
+          synchronized (clusters)
+          {
+            for (CellCluster cluster : clusters.values())
+            {
+              try
+              {
+                for (Cell cell : cluster)
+                {
+                  UUID cellInstance = cell.getInstanceID();
+                  CellState cellState = cell.getState();
+  
+                  if (cellStates.containsKey(cellInstance))
+                  {
+                    if (cellState != cellStates.get(cellInstance))
+                    {
+                      // Issue state change stimuli
+                      stateInjector.inject
+                        (new CellStateChangeStim(cell.getName(),
+                                                 cellInstance,
+                                                 cellStates.get(cellInstance),
+                                                 cellState));
+                    }
+                  }
+  
+                  cellStates.put(cellInstance, cellState);
+
+                  if (tick % 2 == 0)
+                  {
+                    statsInjector.inject
+                      (new CellStatisticsStim(cell.getName(),
+                                              cellInstance,
+                                              cell.retrieveStatistics()));
+                  }
+                }
+              }
+              catch (NeuPathsException npe)
+              {
+                logEvent(EventType.WARNING, "Failed to inject", npe);
+              }
+            }
+          }
+        }
+        catch (InterruptedException ie)
+        {
+          // Ignore
+        }
+      }
+    }
+
+    private HashMap<UUID, CellState> cellStates;
+    private InjectorCell stateInjector;
+    private InjectorCell statsInjector;
+  }
+  
   String daemonName;
   UUID daemonID;
   String configTopDir;
-  HashMap<String, CellCluster> clusters;
+  String statusSynapse;
+  Map<String, CellCluster> clusters;
+
+  StatusThread statThread;
 }

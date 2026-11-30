@@ -50,6 +50,12 @@ import neupaths.api.*;
  * </ul>
  * </li>
  * <li type=circle>
+ * query:
+ * <ul>
+ *   <li><b>query</b> <i>daemonName</i> <i>clusterName</i> <i>cellName</i></li>
+ * </ul>
+ * </li>
+ * <li type=circle>
  * deploy:
  * <ul>
  *   <li><b>deploy cluster</b> <i>daemonName</i> <i>clusterCfgFile</i>: Deploys and starts the cell cluster defined in the cluster definition file.  Pathname is relative to the daemon's configTopDir.</li>
@@ -515,7 +521,7 @@ public class IssueCommandToDaemon
             cellCnt += response.records.size();
             for (DaemonCellInfo ci : response.records)
             {
-                System.out.println("  " + ci.cellName + " v" + ci.daemonVersion + " " + ci.cellType + " " + ci.cellState + " L:" + toB(ci.loggingEnabled) + " T:" + toB(ci.traceLoggingEnabled) + " D:" + toB(ci.debugLoggingEnabled) + " R:" + toB(ci.runtimeLoggingEnabled));
+              System.out.println("  " + ci.cellName + " v" + ci.daemonVersion + " " + ci.cellType + " " + ci.cellState + " L:" + toB(ci.loggingEnabled) + " T:" + toB(ci.traceLoggingEnabled) + " D:" + toB(ci.debugLoggingEnabled) + " R:" + toB(ci.runtimeLoggingEnabled));
             }
           }
 
@@ -524,6 +530,84 @@ public class IssueCommandToDaemon
 
         if (cellCnt == 0)
           System.out.println("  No cells reported.");
+
+        System.out.println("\nQuery complete.");
+      }
+      else if (command.equals("query") && optCnt >= 5)
+      {
+        boolean reported = false;
+        String daemonName = arguments.get("opt3");
+        String clusterName = arguments.get("opt4");
+        String cellName = arguments.get("opt5");
+
+        UUID transID = commandInjector.injectAsTransaction(
+            new DaemonCmdStim(DaemonCmdType.QUERY_CELL,
+                              daemonName,
+                              clusterName,
+                              cellName,
+                              "NA"));
+
+        int iter = 0;
+        while (iter < 10)
+        {
+          DaemonCmdRespStim response =
+              responseExtractor.extractFromTransaction(transID, 1000);
+
+          if (response != null)
+          {
+            reported = true;
+            
+            if (response.succeeded)
+            {
+              DaemonCellInfo ci = response.records.getFirst();
+              
+              System.out.println("  " + ci.cellName + " v" + ci.daemonVersion + " " + ci.cellType + " " + ci.cellState + " L:" + toB(ci.loggingEnabled) + " T:" + toB(ci.traceLoggingEnabled) + " D:" + toB(ci.debugLoggingEnabled) + " R:" + toB(ci.runtimeLoggingEnabled));
+              if (ci.statistics != null)
+              {
+                System.out.println("    Evaluations:");
+                System.out.format ("      Counts:    %d\t%d\t%d\n", ci.statistics.evaluationCounts().evaluations()[0], ci.statistics.evaluationCounts().evaluations()[1], ci.statistics.evaluationCounts().evaluations()[2]);
+                System.out.format ("      Averages:  %.2f\t%.2f\t%.2f\n", ci.statistics.evaluationAverages().evaluations()[0], ci.statistics.evaluationAverages().evaluations()[1], ci.statistics.evaluationAverages().evaluations()[2]);
+                System.out.println("    Nucleus:");
+                System.out.println("      Counts:");
+                System.out.format ("        Received:    %d\t%d\t%d\n", ci.statistics.nucleusStatistics().counts().received()[0], ci.statistics.nucleusStatistics().counts().received()[1], ci.statistics.nucleusStatistics().counts().received()[2]);
+                System.out.format ("        Transmitted: %d\t%d\t%d\n", ci.statistics.nucleusStatistics().counts().transmitted()[0], ci.statistics.nucleusStatistics().counts().transmitted()[1], ci.statistics.nucleusStatistics().counts().transmitted()[2]);
+                System.out.format ("        Duplicates:  %d\t%d\t%d\n", ci.statistics.nucleusStatistics().counts().duplicates()[0], ci.statistics.nucleusStatistics().counts().duplicates()[1], ci.statistics.nucleusStatistics().counts().duplicates()[2]);
+                System.out.format ("        Dropped:     %d\t%d\t%d\n", ci.statistics.nucleusStatistics().counts().dropped()[0], ci.statistics.nucleusStatistics().counts().dropped()[1], ci.statistics.nucleusStatistics().counts().dropped()[2]);
+                System.out.println("      Averages:");
+                System.out.format ("        Received:    %.2f\t%.2f\t%.2f\n", ci.statistics.nucleusStatistics().averages().received()[0], ci.statistics.nucleusStatistics().averages().received()[1], ci.statistics.nucleusStatistics().averages().received()[2]);
+                System.out.format ("        Transmitted: %.2f\t%.2f\t%.2f\n", ci.statistics.nucleusStatistics().averages().transmitted()[0], ci.statistics.nucleusStatistics().averages().transmitted()[1], ci.statistics.nucleusStatistics().averages().transmitted()[2]);
+                System.out.format ("        Duplicates:  %.2f\t%.2f\t%.2f\n", ci.statistics.nucleusStatistics().averages().duplicates()[0], ci.statistics.nucleusStatistics().averages().duplicates()[1], ci.statistics.nucleusStatistics().averages().duplicates()[2]);
+                System.out.format ("        Dropped:     %.2f\t%.2f\t%.2f\n", ci.statistics.nucleusStatistics().averages().dropped()[0], ci.statistics.nucleusStatistics().averages().dropped()[1], ci.statistics.nucleusStatistics().averages().dropped()[2]);
+                
+                for (CellBinderStatistics bs : ci.statistics.nucleusStatistics().binderStatistics())
+                {
+                  System.out.println("    Binder: " + bs.synapseName());
+                  System.out.println("      Counts:");
+                  System.out.format ("        Received:    %d\t%d\t%d\n", bs.counts().received()[0], bs.counts().received()[1], bs.counts().received()[2]);
+                  System.out.format ("        Transmitted: %d\t%d\t%d\n", bs.counts().transmitted()[0], bs.counts().transmitted()[1], bs.counts().transmitted()[2]);
+                  System.out.format ("        Duplicates:  %d\t%d\t%d\n", bs.counts().duplicates()[0], bs.counts().duplicates()[1], bs.counts().duplicates()[2]);
+                  System.out.format ("        Dropped:     %d\t%d\t%d\n", bs.counts().dropped()[0], bs.counts().dropped()[1], bs.counts().dropped()[2]);
+                  System.out.println("      Averages:");
+                  System.out.format ("        Received:    %.2f\t%.2f\t%.2f\n", bs.averages().received()[0], bs.averages().received()[1], bs.averages().received()[2]);
+                  System.out.format ("        Transmitted: %.2f\t%.2f\t%.2f\n", bs.averages().transmitted()[0], bs.averages().transmitted()[1], bs.averages().transmitted()[2]);
+                  System.out.format ("        Duplicates:  %.2f\t%.2f\t%.2f\n", bs.averages().duplicates()[0], bs.averages().duplicates()[1], bs.averages().duplicates()[2]);
+                  System.out.format ("        Dropped:     %.2f\t%.2f\t%.2f\n", bs.averages().dropped()[0], bs.averages().dropped()[1], bs.averages().dropped()[2]);
+                }
+              }
+            }
+            else
+            {
+              System.out.println("  " + response.errorInfo);
+            } // if command succeeded
+
+            break;
+          } // if response is not null
+
+          iter++;
+        }
+
+        if (!reported)
+          System.out.println("  Cell did not report.");
 
         System.out.println("\nQuery complete.");
       }

@@ -19,6 +19,8 @@ import java.net.StandardSocketOptions;
 import java.net.UnknownHostException;
 import java.nio.channels.DatagramChannel;
 import java.nio.channels.MembershipKey;
+import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.LinkedList;
 import javax.crypto.SealedObject;
 
@@ -43,7 +45,7 @@ final class Syn_InetDatagramChannel extends Syn_Synapse
     }
 
     peerChannel = null;
-    groupMembership = null;
+    groupMemberships = new HashMap<>();
 
     try
     {
@@ -302,6 +304,8 @@ final class Syn_InetDatagramChannel extends Syn_Synapse
                                               getRemoteAddress());
 
       peerChannel.socket().send(msg);
+
+      stats.transmit();
     }
     catch (IOException ioe)
     {
@@ -334,6 +338,8 @@ final class Syn_InetDatagramChannel extends Syn_Synapse
                              (InetSocketAddress) address.getValue());
 
       peerChannel.socket().send(msg);
+
+      stats.transmit();
     }
     catch (ClassCastException cce)
     {
@@ -365,6 +371,8 @@ final class Syn_InetDatagramChannel extends Syn_Synapse
 
       peerChannel.socket().receive(msg);
 
+      stats.receive();
+
       Object data = extractPayload(msg);
 
       return data;
@@ -389,11 +397,9 @@ final class Syn_InetDatagramChannel extends Syn_Synapse
 
   void
   join
-    (Syn_Address      group,
-     NetworkInterface netInterface)
+    (Syn_Address group)
     throws Excp_SynapseFatal
   {
-    NetworkInterface localNetInterface = netInterface;
     InetSocketAddress groupSocketAddress = null;
     
     if (!(state == Syn_State.OPEN ||
@@ -423,14 +429,20 @@ final class Syn_InetDatagramChannel extends Syn_Synapse
 
     try
     {
-      if (localNetInterface == null)
+      Enumeration<NetworkInterface> interfaces =
+        NetworkInterface.getNetworkInterfaces();
+
+      while (interfaces.hasMoreElements())
       {
-        InetSocketAddress localSocketAddress = Syn_Factory.defaultSocketAddress(family);
-        
-        localNetInterface = NetworkInterface.getByInetAddress(localSocketAddress.getAddress());
+        NetworkInterface iface = interfaces.nextElement();
+
+        if (iface.supportsMulticast())
+        {
+          groupMemberships.put
+            (iface.getIndex(),
+             peerChannel.join(groupSocketAddress.getAddress(), iface));
+        }
       }
-      
-      groupMembership = peerChannel.join(groupSocketAddress.getAddress(), localNetInterface);
     }
     catch (IOException ioe)
     {
@@ -440,11 +452,9 @@ final class Syn_InetDatagramChannel extends Syn_Synapse
 
   void
   leave
-    (Syn_Address      group,
-     NetworkInterface netInterface)
+    (Syn_Address group)
     throws Excp_SynapseFatal
   {
-    NetworkInterface localNetInterface = netInterface;
     InetSocketAddress groupSocketAddress = null;
     
     if (!(state == Syn_State.OPEN ||
@@ -472,22 +482,12 @@ final class Syn_InetDatagramChannel extends Syn_Synapse
       throw new Excp_SynapseFatal("Parameter 'group' must contain a Multicast IP address");
     }
 
-    try
+    for (MembershipKey groupMembership : groupMemberships.values())
     {
-      if (localNetInterface == null)
-      {
-        InetSocketAddress localSocketAddress = Syn_Factory.defaultSocketAddress(family);
-        
-        localNetInterface = NetworkInterface.getByInetAddress(localSocketAddress.getAddress());
-      }
-      
-      //channel.socket().leaveGroup(socketAddress, netInterface);
       groupMembership.drop();
     }
-    catch (IOException ioe)
-    {
-      throw new Excp_SynapseFatal("Could not leave group", ioe);
-    }
+
+    groupMemberships.clear();
   }
 
   @Override
@@ -538,6 +538,20 @@ final class Syn_InetDatagramChannel extends Syn_Synapse
     }
   }
   
+  void
+  setLifespan (int ttl)
+    throws Excp_SynapseFatal
+  {
+    try
+    {
+      peerChannel.setOption(StandardSocketOptions.IP_MULTICAST_TTL, ttl);
+    }
+    catch (IOException ioe)
+    {
+      throw new Excp_SynapseFatal("Could not set TTL", ioe);
+    }
+  }
+  
   byte[]
   formatPayload (Object data)
     throws IOException
@@ -566,7 +580,7 @@ final class Syn_InetDatagramChannel extends Syn_Synapse
   }
   
   private DatagramChannel peerChannel;
-  private MembershipKey groupMembership;
+  private HashMap<Integer, MembershipKey> groupMemberships;
   private String host;
   
   // Size of receive buffer in bytes

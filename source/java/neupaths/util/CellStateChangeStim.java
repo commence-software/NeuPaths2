@@ -1,0 +1,52 @@
+// Required Notice: Copyright (c) 2024 Commence Software LLC
+// Required Notice: This software is licensed under PolyForm Shield License 1.0.0 (https://polyformproject.org/licenses/shield/1.0.0)
+// SPDX-License-Identifier: LicenseRef-PolyForm-Shield-1.0.0
+package neupaths.util;
+
+import java.util.UUID;
+import neupaths.api.Stimulus;
+import neupaths.api.CellState;
+
+public final class CellStateChangeStim extends Stimulus
+{
+  public CellStateChangeStim (String    cellName,
+                              UUID      cellInstanceID,
+                              CellState prevState,
+                              CellState newState)
+  {
+    super(TYPE_NAME, TYPE_ID);
+
+    this.cellName = cellName;
+    this.cellInstanceID = cellInstanceID;
+    this.prevState = prevState;
+    this.newState = newState;
+  }
+
+  protected CellStateChangeStim (String    typeName,
+                                 String    cellName,
+                                 UUID      cellInstanceID,
+                                 CellState prevState,
+                                 CellState newState)
+  {
+    super(typeName, TYPE_ID);
+
+    this.cellName = cellName;
+    this.cellInstanceID = cellInstanceID;
+    this.prevState = prevState;
+    this.newState = newState;
+  }
+
+  public String toString()
+  {
+    return TYPE_NAME;
+  }
+
+  public String cellName;
+  public UUID cellInstanceID;
+  public CellState prevState;
+  public CellState newState;
+  
+  // Add stimulus members here
+  public static final String TYPE_NAME = "CellStateChangeStim";
+  public static final UUID TYPE_ID = UUID.fromString("e6fc2d3e-7153-4516-9478-9e9401029258");
+}

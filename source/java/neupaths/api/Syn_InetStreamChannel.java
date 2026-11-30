@@ -427,6 +427,8 @@ final class Syn_InetStreamChannel extends Syn_Synapse
 
       outputStream.writeObject(data);
       outputStream.flush();
+
+      stats.transmit();
     }
     catch (IOException ioe)
     {
@@ -476,6 +478,8 @@ final class Syn_InetStreamChannel extends Syn_Synapse
           new ObjectInputStream(Channels.newInputStream(peerChannel));
       
       data = inputStream.readObject();
+
+      stats.receive();
       
       return data;
     }

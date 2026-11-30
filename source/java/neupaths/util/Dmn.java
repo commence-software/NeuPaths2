@@ -6,4 +6,5 @@ package neupaths.util;
 class Dmn
 {
   static final String CONTROL_DOMAIN = "Daemon:Ctrl";
+  static final String STATUS_DOMAIN = "Daemon:Stat";
 }

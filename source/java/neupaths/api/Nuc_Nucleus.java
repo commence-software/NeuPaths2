@@ -163,6 +163,7 @@ final class Nuc_Nucleus
     xmitThread = null;
     historyThread = null;
     subTraceThread = null;
+    statsThread = null;
 
     terminate = new SafeBoolean();
 
@@ -173,6 +174,8 @@ final class Nuc_Nucleus
     subscriptionTraceIntervalMs = new SafeLong(0L);      // Disabled by default
 
     propagateGlobalSubs = new SafeBoolean(true);         // Enabled by default
+
+    stats = new Nuc_Statistics();
   }
   
   //===========================================================================
@@ -315,6 +318,10 @@ final class Nuc_Nucleus
         subTraceThread.start();
       }
 
+      // Start statistics thread
+      statsThread = new StatisticsThread();
+      statsThread.start();
+      
       // Start the binders
       for (Bnd_Binder binder : binders.values())
       {
@@ -350,6 +357,7 @@ final class Nuc_Nucleus
         subTraceThread.interrupt();
         subTraceThread = null;
       }
+      statsThread.interrupt();
 
       recvThread = null;
       recvSemaphore.drainPermits();
@@ -358,6 +366,8 @@ final class Nuc_Nucleus
       xmitSemaphore.drainPermits();
 
       historyThread = null;
+
+      statsThread = null;
 
       state = Nuc_State.OFFLINE;
     }
@@ -545,6 +555,37 @@ final class Nuc_Nucleus
                     cellName + " (" + cellInstanceID + ") Nucleus Main",
                     ce);
     }
+  }
+
+  //---------------------------------------------------------------------------
+
+  synchronized
+  CellNucleusStatistics
+  retrieveStats ()
+  {
+    CellBinderStatistics[] binderStats =
+      new CellBinderStatistics[binders.values().size()];
+
+    int binderIndex = 0;
+    for (Bnd_Binder binder : binders.values())
+    {
+      binderStats[binderIndex] =
+        new CellBinderStatistics(cell.getInstanceID(),
+                                 binder.getInstanceID(),
+                                 binder.synName.toString(),
+                                 binder.stats.counts(),
+                                 binder.stats.averages(),
+                                 binder.retrieveStats());
+
+      binderIndex++;
+    }
+
+    CellNucleusStatistics nucleusStats =
+      new CellNucleusStatistics(cell.getInstanceID(),
+                                stats.counts(),
+                                stats.averages(),
+                                binderStats);
+    return nucleusStats;
   }
   
   //===========================================================================
@@ -994,6 +1035,37 @@ final class Nuc_Nucleus
     }      
   }  // end processStimulus
   
+  //---------------------------------------------------------------------------
+
+  private
+  void
+  accumulateStats ()
+  {
+    for (Bnd_Binder binder : binders.values())
+    {
+      binder.accumulateStats();
+      stats.accumulate(binder.stats.snapshot());
+    }
+
+    cell.accumulateActivatorStats();
+  }
+  
+  //---------------------------------------------------------------------------
+
+  private
+  void
+  promoteStats ()
+  {
+    for (Bnd_Binder binder : binders.values())
+    {
+      binder.promoteStats();
+    }
+
+    stats.promote();
+
+    cell.promoteActivatorStats();
+  }
+  
   //===========================================================================
   //  THREADS
   //===========================================================================
@@ -1090,20 +1162,60 @@ final class Nuc_Nucleus
                 routeStimulus(stimulusMsg, getName());
               }
             }
-            else if (cell.isRuntimeLoggingEnabled())
+            else
             {
-              cell.logEvent(EventType.RUNTIME,
-                            getName(),
-                            "RUNTIME;NUCLEUS;RECEIVE;2;Duplicate received: " + stimulusMsg + ", Trace: " + formatStimulusTrace(stimulusMsg));
-            }
-          }
+              if (cell.isRuntimeLoggingEnabled())
+              {
+                cell.logEvent(EventType.RUNTIME,
+                              getName(),
+                              "RUNTIME;NUCLEUS;RECEIVE;2;Duplicate received: " +
+                              stimulusMsg + ", Trace: " +
+                              formatStimulusTrace(stimulusMsg));
+              }
+
+              peerMutex.lock();
+              try
+              {
+                Nuc_PeerInfo peerInfo = peerMap.get(msg.arrivalSynapseInstanceID);
+          
+                if (peerInfo != null)
+                {
+                  Bnd_Binder binder = binders.get(peerInfo.binderInstanceID);
+                  binder.stats.duplicate();
+                }
+              }
+              finally
+              {
+                peerMutex.unlock();
+              }
+            } // if cycle detection 
+          } // if not duplicate
         }
         else
         {
-          // Ignore all other messages
-          cell.logEvent(EventType.WARNING,
-                        getName(),
-                        "Ignoring mesage: " + msg);
+          if (cell.isRuntimeLoggingEnabled())
+          {
+            // Ignore all other messages
+            cell.logEvent(EventType.WARNING,
+                          getName(),
+                          "Ignoring mesage: " + msg);
+          }
+          
+          peerMutex.lock();
+          try
+          {
+            Nuc_PeerInfo peerInfo = peerMap.get(msg.arrivalSynapseInstanceID);
+      
+            if (peerInfo != null)
+            {
+              Bnd_Binder binder = binders.get(peerInfo.binderInstanceID);
+              binder.stats.drop();
+            }
+          }
+          finally
+          {
+            peerMutex.unlock();
+          }
         }
       }  // ProcessLoop: while (terminate.isNotSet())
       
@@ -1385,6 +1497,49 @@ final class Nuc_Nucleus
     
   }  // end class SubscriptionTraceThread
 
+  //---------------------------------------------------------------------------
+  // StatisticsThread
+  //
+  // Periodically collects statistics.
+  //---------------------------------------------------------------------------
+  private final class StatisticsThread extends Thread
+  {
+    StatisticsThread ()
+    {
+      super(cellName + " (" + cellInstanceID + ") Nucleus Statistics");
+      
+      String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
+      
+      if (gracefulTerminate == null ||
+          gracefulTerminate.equals("N"))
+      {
+        setDaemon(true);
+      }
+    }
+    
+    @Override
+    public void run ()
+    {
+      while (terminate.isNotSet())
+      {
+        try
+        {
+          // Promote statistics every minute
+          Thread.sleep(60_000L);
+
+          accumulateStats();
+          promoteStats();
+        }
+        catch (InterruptedException ie)
+        {
+          // Ignore
+        }
+      }  // while terminate.isNotSet()
+      
+    }  // end run
+    
+  }  // end class StatisticsThread
+  
   //===========================================================================
   //  MEMBERS
   //===========================================================================
@@ -1465,6 +1620,7 @@ final class Nuc_Nucleus
   private TransmitThread xmitThread;
   private StimuliHistoryThread historyThread;
   private SubscriptionTraceThread subTraceThread;
+  private StatisticsThread statsThread;
   
   private SafeBoolean terminate;
 
@@ -1477,4 +1633,6 @@ final class Nuc_Nucleus
   private SafeLong subscriptionTraceIntervalMs;
 
   private SafeBoolean propagateGlobalSubs;
+
+  private Nuc_Statistics stats;
 }

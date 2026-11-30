@@ -15,19 +15,20 @@ import java.util.UUID;
  */
 class DaemonCellInfo implements Serializable
 {
-  DaemonCellInfo (String    daemonName,
-                  UUID      daemonID,
-                  String    daemonVersion,
-                  String    clusterName,
-                  UUID      clusterID,
-                  String    cellName,
-                  UUID      cellID,
-                  CellType  cellType,
-                  CellState cellState,
-                  boolean   loggingEnabled,
-                  boolean   traceLoggingEnabled,
-                  boolean   debugLoggingEnabled,
-                  boolean   runtimeLoggingEnabled)
+  DaemonCellInfo (String         daemonName,
+                  UUID           daemonID,
+                  String         daemonVersion,
+                  String         clusterName,
+                  UUID           clusterID,
+                  String         cellName,
+                  UUID           cellID,
+                  CellType       cellType,
+                  CellState      cellState,
+                  boolean        loggingEnabled,
+                  boolean        traceLoggingEnabled,
+                  boolean        debugLoggingEnabled,
+                  boolean        runtimeLoggingEnabled,
+                  CellStatistics statistics)
   {
     this.daemonName = daemonName;
     this.daemonID = daemonID;
@@ -42,6 +43,7 @@ class DaemonCellInfo implements Serializable
     this.traceLoggingEnabled = traceLoggingEnabled;
     this.debugLoggingEnabled = debugLoggingEnabled;
     this.runtimeLoggingEnabled = runtimeLoggingEnabled;
+    this.statistics = statistics;
   }
 
   String    daemonName;
@@ -57,6 +59,7 @@ class DaemonCellInfo implements Serializable
   boolean   traceLoggingEnabled;
   boolean   debugLoggingEnabled;
   boolean   runtimeLoggingEnabled;
+  CellStatistics statistics;
 
   static final long serialVersionUID = -731868584117516605L;
 }

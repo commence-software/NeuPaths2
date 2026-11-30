@@ -255,9 +255,11 @@ public class SynapseTestTool
         // Join the multicast group
         Syn_InetDatagramChannel mcastSynapse =
             (Syn_InetDatagramChannel) peer;
-        mcastSynapse.join(synapseAddress, null);
+        mcastSynapse.join(synapseAddress);
         
         // Send our name
+        mcastSynapse = (Syn_InetDatagramChannel) synapse;
+        mcastSynapse.setLifespan(3);
         synapse.send(synapse.getLocalName() + " joined the group");
         
         while (true)

@@ -225,6 +225,8 @@ public abstract class Activator
 
     transactionHistoryWindowMs = new SafeLong(30_000L);  /* Default 30 seconds */
     transactionMaxLifespanMs = new SafeLong(60_000L);  /* Default 1 minute */
+
+    stats = new Actv_Statistics();
   }
   
   //===========================================================================
@@ -930,6 +932,7 @@ public abstract class Activator
 
               // Evaluate the stimuli
               activate();
+              stats.evaluate();
 
               // Delete the completed transaction
               receptors.removeTransaction(transactionID);
@@ -1080,6 +1083,23 @@ public abstract class Activator
     }  // for each transmitter
   }
   
+  //---------------------------------------------------------------------------
+
+  final
+  void
+  promoteStats ()
+  {
+    stats.promote();
+  }
+  
+  //---------------------------------------------------------------------------
+
+  Actv_StatSnapshot
+  retrieveStats ()
+  {
+    return stats.snapshot();
+  }
+  
   //===========================================================================
   //  MEMBERS
   //===========================================================================
@@ -1196,4 +1216,6 @@ public abstract class Activator
 
   private SafeLong transactionHistoryWindowMs;
   private SafeLong transactionMaxLifespanMs;
+
+  Actv_Statistics stats;
 }

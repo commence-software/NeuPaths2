@@ -99,11 +99,11 @@ final class Bnd_UnicastListener extends Bnd_Binder
       terminateListener.clear();
       terminatePeers.clear();
 
+      setState(CellState.DEGRADED);
+
       // Start listen thread
       listenThread = new ListenThread();
       listenThread.start();
-
-      setState(CellState.DEGRADED);
     }
   }
   
@@ -129,8 +129,6 @@ final class Bnd_UnicastListener extends Bnd_Binder
       interruptPeers();
       
       super.stop();
-      
-      setState(CellState.OFFLINE);
     }
   }
 
@@ -417,9 +415,7 @@ final class Bnd_UnicastListener extends Bnd_Binder
 
       listenSynapse.close();
       listenThread = null;
-      
-      setState(CellState.OFFLINE);
-      
+
     }  // end run
     
   }  // end class ListenThread

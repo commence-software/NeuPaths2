@@ -31,6 +31,8 @@ abstract class Syn_Synapse implements AutoCloseable
 
     state = Syn_State.UNINITIALIZED;
     acceptQueueLength = 100;
+
+    stats = new Syn_Statistics();
   }
 
   Syn_Synapse
@@ -52,6 +54,8 @@ abstract class Syn_Synapse implements AutoCloseable
     this.state = state;
 
     acceptQueueLength = 100;
+
+    stats = new Syn_Statistics();
   }
 
   final
@@ -166,14 +170,15 @@ abstract class Syn_Synapse implements AutoCloseable
     state = Syn_State.RECLAIM;
   }
   
-  UUID instanceID;
-  StandardProtocolFamily family;
-  Syn_Type type;
-  Syn_Mode mode;
-  String domain;
-  Syn_SessionType sessionType;
-  Syn_State state;
-  int acceptQueueLength;
+  protected UUID instanceID;
+  protected StandardProtocolFamily family;
+  protected Syn_Type type;
+  protected Syn_Mode mode;
+  protected String domain;
+  protected Syn_SessionType sessionType;
+  protected Syn_State state;
+  protected int acceptQueueLength;
+  protected Syn_Statistics stats;
 
   protected static final java.lang.ref.Cleaner cleaner =
     java.lang.ref.Cleaner.create();

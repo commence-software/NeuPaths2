@@ -83,14 +83,12 @@ abstract class Bnd_Binder
     sendMutex = new ReentrantLock(true);
     
     nucleus = null;
+
+    stats = new Bnd_Statistics();
   }
   
   //===========================================================================
   //  PUBLIC METHODS
-  //===========================================================================
-
-  //===========================================================================
-  //  PROTECTED METHODS
   //===========================================================================
 
   //===========================================================================
@@ -108,12 +106,16 @@ abstract class Bnd_Binder
     subscriptionRefreshIntervalMs.setValue(ms);
   }
   
+  //---------------------------------------------------------------------------
+
   UUID
   getInstanceID ()
   {
     return instanceID;
   }
   
+  //---------------------------------------------------------------------------
+
   synchronized
   CellState
   getState ()
@@ -121,6 +123,8 @@ abstract class Bnd_Binder
     return state;
   }
   
+  //---------------------------------------------------------------------------
+
   synchronized
   void
   setState (CellState state)
@@ -128,6 +132,8 @@ abstract class Bnd_Binder
     this.state = state;
   }
   
+  //---------------------------------------------------------------------------
+
   void
   start ()
   {
@@ -142,6 +148,8 @@ abstract class Bnd_Binder
     }
   }
   
+  //---------------------------------------------------------------------------
+
   void
   stop ()
   {
@@ -169,6 +177,8 @@ abstract class Bnd_Binder
 
     setState(CellState.OFFLINE);
   }
+
+  //---------------------------------------------------------------------------
 
   void
   send (UUID synapseInstanceID, Msg_NeuPaths msg) throws Excp_SynapseFatal
@@ -207,6 +217,8 @@ abstract class Bnd_Binder
     }
   }
   
+  //---------------------------------------------------------------------------
+
   void
   setNucleus (Nuc_Nucleus nucleus)
   {
@@ -215,6 +227,181 @@ abstract class Bnd_Binder
   
   //---------------------------------------------------------------------------
   
+  void
+  sendSubscriptions (String threadName)
+  {
+    // Forward each subscription
+    for (SubscriptionSpec subscription : subscriptions)
+    {
+      Msg_Subscription subscribeMsg =
+          new Msg_Subscription(subscription.getCellName(),
+                               subscription.getTransmitterName(),
+                               subscription.getReceptorName(),
+                               subscription.getDomain());
+
+      peerInfoMutex.lock();
+      try
+      {
+        // Send to each peer
+        for (Bnd_PeerInfo peerInfo : peerInfoMap.values())
+        {
+          // The peer's toPeerSynapse could be null if the peer
+          // hasn't completed the join process
+          if ( peerInfo.toPeerSynapse != null &&
+               (peerInfo.toPeerSynapse.getDomain().equals(subscription.getDomain()) ||
+                subscription.getDomain().equals(Syn.GLOBAL_DOMAIN)) &&
+               !subscription.isLoopback() &&
+               !subscription.getTransmitterName().equals(Cdet.CDET_DETECTION_TRANSMITTER))
+          {
+            try
+            {
+              sendMessage(peerInfo.toPeerSynapse,
+                          subscribeMsg,
+                          threadName);
+            }
+            catch (Excp_SynapseFatal tfe)
+            {
+              nucleus.getCell().logEvent(EventType.ERROR,
+                                         threadName,
+                                         "Failed to send subscription",
+                                         tfe);
+            }
+          }
+        }  // for each peer
+      }
+      finally
+      {
+        peerInfoMutex.unlock();
+      }
+    }  // for each subscription
+  }
+
+  //---------------------------------------------------------------------------
+
+  void
+  accumulateStats ()
+  {
+    peerInfoMutex.lock();
+    try
+    {
+      for (Bnd_PeerInfo peerInfo : peerInfoMap.values())
+      {
+        stats.accumulate(peerInfo.fromPeerSynapse.stats.snapshot());
+        stats.accumulate(peerInfo.toPeerSynapse.stats.snapshot());
+      }
+    }
+    finally
+    {
+      peerInfoMutex.unlock();
+    }
+  }
+  
+  //---------------------------------------------------------------------------
+  
+  void
+  promoteStats ()
+  {
+    peerInfoMutex.lock();
+    try
+    {
+      for (Bnd_PeerInfo peerInfo : peerInfoMap.values())
+      {
+        stats.accumulate(peerInfo.fromPeerSynapse.stats.snapshot());
+        peerInfo.fromPeerSynapse.stats.promote();
+        
+        stats.accumulate(peerInfo.toPeerSynapse.stats.snapshot());
+        peerInfo.toPeerSynapse.stats.promote();
+      }
+    }
+    finally
+    {
+      peerInfoMutex.unlock();
+    }
+
+    stats.promote();
+  }
+
+  //---------------------------------------------------------------------------
+  
+  CellBinderPeerStatistics[]
+  retrieveStats ()
+  {
+    CellBinderPeerStatistics[] peerStats = null;
+    String fromLocalName = null;
+    String fromRemoteName = null;
+    String toLocalName = null;
+    String toRemoteName = null;
+    
+    peerInfoMutex.lock();
+    try
+    {
+      peerStats = new CellBinderPeerStatistics[peerInfoMap.values().size()];
+
+      int peerIndex = 0;
+      for (Bnd_PeerInfo peerInfo : peerInfoMap.values())
+      {
+        try
+        {
+          fromLocalName = peerInfo.fromPeerSynapse.getLocalName();
+        }
+        catch (Excp_SynapseFatal sfe)
+        {
+          fromLocalName = "UNKNOWN";
+        }
+        
+        try
+        {
+          fromRemoteName = peerInfo.fromPeerSynapse.getRemoteName();
+        }
+        catch (Excp_SynapseFatal sfe)
+        {
+          fromRemoteName = "UNKNOWN";
+        }
+        
+        try
+        {
+          toLocalName = peerInfo.toPeerSynapse.getLocalName();
+        }
+        catch (Excp_SynapseFatal sfe)
+        {
+          toLocalName = "UNKNOWN";
+        }
+        
+        try
+        {
+          toRemoteName = peerInfo.toPeerSynapse.getRemoteName();
+        }
+        catch (Excp_SynapseFatal sfe)
+        {
+          toRemoteName = "UNKNOWN";
+        }
+        
+        peerStats[peerIndex] =
+          new CellBinderPeerStatistics(peerInfo.binderInstanceID,
+                                       peerInfo.fromPeerSynapse.getInstanceID(),
+                                       peerInfo.toPeerSynapse.getInstanceID(),
+                                       fromLocalName,
+                                       fromRemoteName,
+                                       toLocalName,
+                                       toRemoteName,
+                                       stats.counts(),
+                                       stats.averages());
+        
+        peerIndex++;
+      }
+    }
+    finally
+    {
+      peerInfoMutex.unlock();
+    }
+
+    return peerStats;
+  }
+  
+  //===========================================================================
+  //  PROTECTED METHODS
+  //===========================================================================
+
   protected void sendMessage (Syn_Synapse  sendSynapse,
                               Msg_NeuPaths msg,
                               String       threadName)
@@ -432,59 +619,8 @@ abstract class Bnd_Binder
     {
       peerInfoMutex.unlock();
     }
-    
   }
   
-  //---------------------------------------------------------------------------
-  
-  void sendSubscriptions (String threadName)
-  {
-    // Forward each subscription
-    for (SubscriptionSpec subscription : subscriptions)
-    {
-      Msg_Subscription subscribeMsg =
-          new Msg_Subscription(subscription.getCellName(),
-                               subscription.getTransmitterName(),
-                               subscription.getReceptorName(),
-                               subscription.getDomain());
-
-      peerInfoMutex.lock();
-      try
-      {
-        // Send to each peer
-        for (Bnd_PeerInfo peerInfo : peerInfoMap.values())
-        {
-          // The peer's toPeerSynapse could be null if the peer
-          // hasn't completed the join process
-          if ( peerInfo.toPeerSynapse != null &&
-               (peerInfo.toPeerSynapse.getDomain().equals(subscription.getDomain()) ||
-                subscription.getDomain().equals(Syn.GLOBAL_DOMAIN)) &&
-               !subscription.isLoopback() &&
-               !subscription.getTransmitterName().equals(Cdet.CDET_DETECTION_TRANSMITTER))
-          {
-            try
-            {
-              sendMessage(peerInfo.toPeerSynapse,
-                          subscribeMsg,
-                          threadName);
-            }
-            catch (Excp_SynapseFatal tfe)
-            {
-              nucleus.getCell().logEvent(EventType.ERROR,
-                                         threadName,
-                                         "Failed to send subscription",
-                                         tfe);
-            }
-          }
-        }  // for each peer
-      }
-      finally
-      {
-        peerInfoMutex.unlock();
-      }
-    }  // for each subscription
-  }
-
   //===========================================================================
   //  PRIVATE METHODS
   //===========================================================================
@@ -556,4 +692,5 @@ abstract class Bnd_Binder
   Syn_Name synName;
   SubscriptionSpecSet subscriptions;
   Nuc_Nucleus nucleus;
+  Bnd_Statistics stats;
 }

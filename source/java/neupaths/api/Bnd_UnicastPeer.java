@@ -130,11 +130,11 @@ final class Bnd_UnicastPeer extends Bnd_Binder
       terminateJoin.clear();
       terminatePeer.clear();
 
+      setState(CellState.DEGRADED);
+
       // Start join thread
       joinThread = new JoinThread();
       joinThread.start();
-
-      setState(CellState.DEGRADED);
     }
   }
   
@@ -160,8 +160,6 @@ final class Bnd_UnicastPeer extends Bnd_Binder
       peerThread.interrupt();
 
       super.stop();
-      
-      setState(CellState.OFFLINE);
     }
   }
 
@@ -503,16 +501,14 @@ final class Bnd_UnicastPeer extends Bnd_Binder
           joinThread = new JoinThread();
           joinThread.start();
         }
-        else
-        {
-          setState(CellState.OFFLINE);
-        }
       }
       else
       {
         nucleus.getCell().logEvent(EventType.ERROR,
                                    getName(),
                                    "Peer " + receiveSynapse.getInstanceID() + " unknown");
+
+        setState(CellState.DEGRADED);
       }  // if peerInfo != null
     }  // end run
 

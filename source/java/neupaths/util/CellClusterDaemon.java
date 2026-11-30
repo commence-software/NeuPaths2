@@ -8,6 +8,7 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.UUID;
+import java.util.HashMap;
 
 import neupaths.api.*;
 
@@ -20,13 +21,19 @@ import neupaths.api.*;
  * exist on the same host as long as the synapses do not conflict.
  * </p>
  * <p>
- * The daemon's <i>synapseName</i> can be a Listener or a Peer.  When using a
- * Listener synapse, tools for deploying and controlling cells (e.g.
+ * The <i>daemonSynapseName</i> can be a Listener or a Peer.  When
+ * using a Listener synapse, tools for deploying and controlling cells (e.g.
  * {@link IssueCommandToDaemon}) will connect directly to the daemon
  * (one-to-one.)  When using a Peer synapse, the tools can establish an
  * advertised Listener to which all daemons connect (many-to-one.)  The
- * synapse domain will be overridden with an internal domain.  Users can
- * specify the global ("@") domain for convenience.
+ * synapse domain must be {@code Daemon:Ctrl} and will be overridden with the
+ * correct domain if specified otherwise.
+ * </p>
+ * <p>
+ * When the <i>statusSynapseName</i> is specified, cell state changes and
+ * statistics will be reported in the {@code Daemon:Stat} domain.  This synapse
+ * can also be a Listener or a Peer.  The synapse domain must be {@code Daemon:Stat}
+ * and will be overridden with the correct domain if specified otherwise.
  * </p>
  * <p>
  * The <i>configTopDir</i> argument specifies the root directory of the
@@ -39,13 +46,16 @@ import neupaths.api.*;
  * needed for cell cluster deployment (custom stimulus types and activators.)
  * </p>
  * <ul>
- * <pre>{@code usage: java -classpath neupaths.jar:<other_jars_etc> neupaths.util.CellClusterDaemon [-k|--key <cryptoKeyFile>] <synapseName> <daemonName> <configTopDir>}</pre>
+ * <pre>{@code usage: java -classpath neupaths.jar:<other_jars_etc> neupaths.util.CellClusterDaemon [-k|--key <cryptoKeyFile>] [-s|--status <statusSynapseName>] <daemonSynapseName> <daemonName> <configTopDir>}</pre>
  * <p>
  * <i>cryptoKeyFile</i>: Optional file pathname of a crypto key file created
  * by the {@link GenerateCryptoKey} utility.
  * </p>
  * <p>
- * <i>synapseName</i>: Synapse specification.  Supports Listener and Peer synapses.
+ * <i>statusSynapseName</i>: Status synapse specification.  Supports Listener and Peer synapses.
+ * </p>
+ * <p>
+ * <i>daemonSynapseName</i>: Daemon synapse specification.  Supports Listener and Peer synapses.
  * </p>
  * <p>
  * <i>daemonName</i>: Name of this cell cluster daemon.  This name should be
@@ -68,17 +78,19 @@ public class CellClusterDaemon
 
   private static void printUsage ()
   {
-    System.out.println("usage: java -classpath neupaths.jar:<other_jars_etc> neupaths.util.CellClusterDaemon [-k|--key <cryptoKeyFile>] <synapseName> <daemonName> <configTopDir>\n");
-    System.out.println("    cryptoKeyFile    Optional file pathname of a crypto key file");
-    System.out.println("                     created by the GenerateCryptoKey utility.");
-    System.out.println("    synapseName      Synapse specification.  Supports");
-    System.out.println("                     Listener and Peer synapses.");
-    System.out.println("    daemonName       Name of this cell cluster daemon.");
-    System.out.println("                     This name should be unique among");
-    System.out.println("                     all running cell cluster daemons.");
-    System.out.println("    configTopDir     Pathname of the top-level directory");
-    System.out.println("                     for the Cluster and Cell definition");
-    System.out.println("                     files.");
+    System.out.println("usage: java -classpath neupaths.jar:<other_jars_etc> neupaths.util.CellClusterDaemon [-k|--key <cryptoKeyFile>] [-s|--status <statusSynapseName>] <daemonSynapseName> <daemonName> <configTopDir>\n");
+    System.out.println("    cryptoKeyFile      Optional file pathname of a crypto key file");
+    System.out.println("                       created by the GenerateCryptoKey utility.");
+    System.out.println("    statusSynapseName  Status synapse specification.  Supports");
+    System.out.println("                       Listener and Peer synapses.");
+    System.out.println("    daemonSynapseName  Daemon synapse specification.  Supports");
+    System.out.println("                       Listener and Peer synapses.");
+    System.out.println("    daemonName         Name of this cell cluster daemon.");
+    System.out.println("                       This name should be unique among");
+    System.out.println("                       all running cell cluster daemons.");
+    System.out.println("    configTopDir       Pathname of the top-level directory");
+    System.out.println("                       for the Cluster and Cell definition");
+    System.out.println("                       files.");
   }
 
   /**
@@ -89,8 +101,10 @@ public class CellClusterDaemon
   public static void main (String[] args)
   {
     byte[] cryptoKey = null;
+    String statusSynapse = "none";
     
-    PropertySet arguments = CommandLine.parse(args, new String[] {"k", "key"});
+    PropertySet arguments =
+      CommandLine.parse(args, new String[] {"k", "key", "s", "status"});
     
     if (arguments == null)
     {
@@ -129,6 +143,22 @@ public class CellClusterDaemon
       }
     }
 
+    if (arguments.contains("s") || arguments.contains("status"))
+    {
+      if (arguments.contains("s"))
+        statusSynapse = arguments.get("s");
+      else
+        statusSynapse = arguments.get("status");
+
+      SynapseSpec statusSynapseSpec = new SynapseSpec(statusSynapse);
+      if (!statusSynapseSpec.getDomain().equals(Dmn.STATUS_DOMAIN))
+      {
+        System.out.println("Overriding status domain ...");
+        statusSynapseSpec.updateDomain(Dmn.STATUS_DOMAIN);
+        statusSynapse = statusSynapseSpec.toString();
+      }
+    }
+      
     int optCnt = arguments.get("optCnt");
 
     if (optCnt < 3)
@@ -190,6 +220,7 @@ public class CellClusterDaemon
       daemonCell.setProperty("daemonName", daemonName);
       daemonCell.setProperty("daemonID", uuid.toString());
       daemonCell.setProperty("configTopDir", configTopDir);
+      daemonCell.setProperty("statusSynapse", statusSynapse);
 
       // Make sure global subscriptions don't leak out of daemon
       daemonCell.disableGlobalSubscriptionPropagation();

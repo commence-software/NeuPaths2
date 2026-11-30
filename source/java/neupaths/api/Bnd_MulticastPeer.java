@@ -134,8 +134,6 @@ final class Bnd_MulticastPeer extends Bnd_Binder
       peerThread.interrupt();
 
       super.stop();
-      
-      setState(CellState.OFFLINE);
     }
   }
 
@@ -196,7 +194,7 @@ final class Bnd_MulticastPeer extends Bnd_Binder
         // Join the multicast group
         Syn_InetDatagramChannel mcastReceiveSynapse =
             (Syn_InetDatagramChannel) receiveSynapse;
-        mcastReceiveSynapse.join(groupAddress, null);
+        mcastReceiveSynapse.join(groupAddress);
 
         setPeerInfo(receiveSynapse.getInstanceID(),
                     new Bnd_PeerInfo(instanceID,
@@ -254,8 +252,6 @@ final class Bnd_MulticastPeer extends Bnd_Binder
         }  // ReceiveLoop: while (terminatePeer.isNotSet())
 
         peerThread = null;
-
-        setState(CellState.OFFLINE);
       }
       catch (Excp_SynapseFatal tfe)
       {

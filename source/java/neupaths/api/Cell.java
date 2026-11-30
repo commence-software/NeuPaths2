@@ -196,6 +196,8 @@ public class Cell
     terminatePulses = new SafeBoolean();
     pulseThread = null;
 
+    actvStats = new Actv_Statistics();
+    
     // Initialize state data
     initialize();
   }
@@ -361,6 +363,8 @@ public class Cell
     terminatePulses = new SafeBoolean();
     pulseThread = null;
 
+    actvStats = new Actv_Statistics();
+    
     // Initialize state data
     initialize();
   }
@@ -974,6 +978,17 @@ public class Cell
   {
     nucleus.publishSubscriptions();
   }
+
+  public final
+  CellStatistics
+  retrieveStatistics ()
+  {
+    return new CellStatistics(instanceID,
+                              nucleus.retrieveStats(),
+                              actvStats.counts(),
+                              actvStats.averages(),
+                              retrieveActivatorStats());
+  }
   
   //===========================================================================
   //  PROTECTED METHODS
@@ -1100,6 +1115,53 @@ public class Cell
   logEvent (EventType type, String source, Throwable cause)
   {
     logEvent(type, source, "Caused by", cause);
+  }
+
+  //---------------------------------------------------------------------------
+
+  void
+  accumulateActivatorStats ()
+  {
+    for (ActivatorInfo ai : activators)
+    {
+      actvStats.accumulate(ai.activator.retrieveStats());
+    }
+  }
+  
+  //---------------------------------------------------------------------------
+
+  void
+  promoteActivatorStats ()
+  {
+    for (ActivatorInfo ai : activators)
+    {
+      ai.activator.promoteStats();
+    }
+
+    actvStats.promote();
+  }
+  
+  //---------------------------------------------------------------------------
+
+  CellActivatorStatistics[]
+  retrieveActivatorStats ()
+  {
+    CellActivatorStatistics[] stats =
+      new CellActivatorStatistics[activators.size()];
+
+    int actvIndex = 0;
+    for (ActivatorInfo ai : activators)
+    {
+      stats[actvIndex] =
+        new CellActivatorStatistics(instanceID,
+                                    ai.activator.getName(),
+                                    ai.activator.stats.counts(),
+                                    ai.activator.stats.averages());
+
+      actvIndex++;
+    }
+
+    return stats;
   }
 
   //===========================================================================
@@ -1372,5 +1434,7 @@ public class Cell
   private SafeBoolean terminatePulses;
   private PulseThread pulseThread;
 
+  private Actv_Statistics actvStats;
+  
   static final String PULSE_TRANSMITTER = "195d6fe8-772c-4db9-b986-294b3b0d4ebd";
 }

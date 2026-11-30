@@ -249,9 +249,6 @@ public class CellClusterDaemon
                                           daemonName + "_events.out",
                                           cryptoKey);
 
-      // Turn on trace logging for daemon
-      daemonCell.enableTraceLogging();
-
       // Start the cells
       daemonCell.start();
       eventCell.start();

@@ -288,8 +288,13 @@ public class IssueCommandToDaemon
   public static void main (String[] args)
   {
     byte[] cryptoKey = null;
+    boolean runtimeLoggingSpecified = false;
+    boolean traceLoggingSpecified = false;
     
-    PropertySet arguments = CommandLine.parse(args, new String[] {"k", "key"});
+    PropertySet arguments =
+      CommandLine.parse(args, new String[] {"k", "key",
+                                            "r", "runtime",
+                                            "t", "trace"});
     
     if (arguments == null)
     {
@@ -332,6 +337,16 @@ public class IssueCommandToDaemon
         System.out.println("ERROR: Could not open/read " + keyFileName + ": " + ioe.getMessage());
         System.exit(1);
       }
+    }
+
+    if (arguments.contains("r") || arguments.contains("runtime"))
+    {
+      runtimeLoggingSpecified = true;
+    }
+
+    if (arguments.contains("t") || arguments.contains("trace"))
+    {
+      traceLoggingSpecified = true;
     }
 
     int optCnt = arguments.get("optCnt");
@@ -405,14 +420,19 @@ public class IssueCommandToDaemon
                                                           Dmn.CONTROL_DOMAIN),
                             cryptoKey);
 
-      commandRouter.enableTraceLogging();
-      commandInjector.enableTraceLogging();
-      responseExtractor.enableTraceLogging();
-
-      //commandRouter.enableRuntimeLogging();
-      //commandRouter.enableDebugOutputLogging();
-      //commandInjector.enableDebugOutputLogging();
-      //responseExtractor.enableDebugOutputLogging();
+      if (runtimeLoggingSpecified)
+      {
+        commandRouter.enableRuntimeLogging();
+        commandInjector.enableRuntimeLogging();
+        responseExtractor.enableRuntimeLogging();
+      }
+      
+      if (traceLoggingSpecified)
+      {
+        commandRouter.enableTraceLogging();
+        commandInjector.enableTraceLogging();
+        responseExtractor.enableTraceLogging();
+      }
 
       // Start the cells
       commandRouter.start();

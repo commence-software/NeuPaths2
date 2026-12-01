@@ -32,7 +32,9 @@ public class CommandLine
    *              with a value will store the value under a key
    *              equal to the flag name (excluding the '-' or '--').
    *              Non-flag arguments are stored with keys "optN", where
-   *              N is the instance number (starting at 1).  If an
+   *              N is the instance number (starting at 1).  If a flag
+   *              argument without a value precedes a non-flag argument,
+   *              use a "--" to denote the end of the flag arguments.  If an
    *              invalid flag is provided, {@code null} is returned.
    */
   public static PropertySet parse (String[] args, String[] valid)
@@ -52,7 +54,11 @@ public class CommandLine
     
     for (String arg : args)
     {
-      if (arg.length() >= 3 && arg.substring(0, 2).equals("--"))
+      if (arg.equals("--"))
+      {
+        name = null;
+      }
+      else if (arg.length() >= 3 && arg.substring(0, 2).equals("--"))
       {
         if (name != null)
         {

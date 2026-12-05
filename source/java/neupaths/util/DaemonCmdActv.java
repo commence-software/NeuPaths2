@@ -412,7 +412,7 @@ class DaemonCmdActv extends Activator
                                              CellStateChangeStim.TYPE_ID),
                          null);
       stateInjector.start();
-                         
+
       statsInjector =
         new InjectorCell("CellStatisticsInjector",
                          statusSynapse,

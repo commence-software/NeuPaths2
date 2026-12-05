@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.UUID;
 import java.util.HashMap;
 
@@ -102,6 +103,7 @@ public class CellClusterDaemon
   {
     byte[] cryptoKey = null;
     String statusSynapse = "N/A";
+    String statusInternalSynapse = "N/A";
     boolean runtimeLoggingSpecified = false;
     boolean traceLoggingSpecified = false;
     
@@ -162,6 +164,10 @@ public class CellClusterDaemon
         statusSynapseSpec.updateDomain(Dmn.STATUS_DOMAIN);
         statusSynapse = statusSynapseSpec.toString();
       }
+
+      SynapseSpec statusInternalSynapseSpec = new SynapseSpec(statusSynapse);
+      statusInternalSynapseSpec.toggleMode();
+      statusInternalSynapse = statusInternalSynapseSpec.toString();
     }
       
     if (arguments.contains("r") || arguments.contains("runtime"))
@@ -202,29 +208,34 @@ public class CellClusterDaemon
       UUID uuid = UUID.randomUUID();
 
       // Create temp file name for event synapse
-      String internalSynapseFileName = System.getProperty("java.io.tmpdir") +
-                                       File.separator +
-                                       daemonName + "_" + uuid + ".syn";
+      String eventSynapseFileName = System.getProperty("java.io.tmpdir") +
+                                    File.separator +
+                                    daemonName + "_events_" + uuid + ".syn";
 
       // Delete the file in case it exists
-      File internalTmpFile = new File(internalSynapseFileName);
-      internalTmpFile.delete();
+      File eventTmpFile = new File(eventSynapseFileName);
+      eventTmpFile.delete();
 
-      // Create internal synapse name
-      String internalSynapseName = "Local#Stream#Listener#" +
-                                   Dmn.CONTROL_DOMAIN + "#" +
-                                   internalSynapseFileName;
+      // Create event synapse name
+      String eventSynapse = "Local#Stream#Listener#" +
+                            Dmn.CONTROL_DOMAIN + "#" +
+                            eventSynapseFileName;
 
-      SynapseSpec internalPeerSynapse = new SynapseSpec(internalSynapseName);
-      internalPeerSynapse.toggleMode();
+      SynapseSpec eventPeerSynapse = new SynapseSpec(eventSynapse);
+      eventPeerSynapse.toggleMode();
+
+      ArrayList<String> daemonSynapseList = new ArrayList<>();
+      daemonSynapseList.add(daemonSynapse);
+      daemonSynapseList.add(eventSynapse);
+      if (!statusSynapse.equals("N/A"))
+      {
+        daemonSynapseList.add(statusSynapse);
+      }
 
       // Create the daemon cell
       LogicCell daemonCell =
           new LogicCell(daemonName + "_" + uuid,
-                        new String[] {
-                          daemonSynapse,
-                          internalSynapseName
-                        },
+                        daemonSynapseList.toArray(String[]::new),
                         new Activator[] {
                           new DaemonCmdActv()
                         },
@@ -233,7 +244,7 @@ public class CellClusterDaemon
       daemonCell.setProperty("daemonName", daemonName);
       daemonCell.setProperty("daemonID", uuid.toString());
       daemonCell.setProperty("configTopDir", configTopDir);
-      daemonCell.setProperty("statusSynapse", statusSynapse);
+      daemonCell.setProperty("statusSynapse", statusInternalSynapse);
 
       // Make sure global subscriptions don't leak out of daemon
       daemonCell.disableGlobalSubscriptionPropagation();
@@ -246,7 +257,7 @@ public class CellClusterDaemon
 
       // Create the event cell
       EventCell eventCell = new EventCell("DaemonEvents",
-                                          internalPeerSynapse.toString(),
+                                          eventPeerSynapse.toString(),
                                           daemonName + "_events.out",
                                           cryptoKey);
 

@@ -39,7 +39,7 @@ deploy_cluster () { # <DaemonName> <ClusterCfg> <Synapse> [extra java opts...]
 
 # Deploy the clusters
 deploy_cluster ReflexArc_Ops Cl_Ops.xml Network#Stream#Peer#@#40001#192.168.5.39
-deploy_cluster ReflexArc_Zones Cl_ZoneA.xml Network#Stream#Peer#@#40001#192.168.4.22
+deploy_cluster ReflexArc_ZoneA Cl_ZoneA.xml Network#Stream#Peer#@#40001#192.168.4.22
 
 echo ""
 echo "Reflex Arc demo is starting.  Give subscriptions ~5s to propagate."

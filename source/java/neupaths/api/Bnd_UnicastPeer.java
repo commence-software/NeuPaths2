@@ -359,11 +359,15 @@ final class Bnd_UnicastPeer extends Bnd_Binder
         {
           if (terminateJoin.isNotSet())
           {
-            nucleus.getCell().logEvent(EventType.WARNING,
-                                       getName(),
-                                       "Failed to join cell network.  Will try again in " +
-                                       JOIN_RETRY_INTERVAL_SECS + " seconds.",
-                                       be);
+            if (nucleus.getCell().isRuntimeLoggingEnabled())
+            {
+              nucleus.getCell().logEvent
+                (EventType.WARNING,
+                 getName(),
+                 "Failed to join cell network.  Will try again in " +
+                 JOIN_RETRY_INTERVAL_SECS + " seconds.",
+                 be);
+            }
 
             closeSynapse(sendSynapse, getName());
             closeSynapse(receiveSynapse, getName());

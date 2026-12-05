@@ -10,7 +10,7 @@ import neupaths.api.*;
  * mesh - during a partition the override cannot reach the zone, and
  * that is the point of the demo: the reflex protects the plant anyway.
  */
-public class ConsoleMain
+public class CmdExecutor
 {
   public static void main (String[] args)
   {

@@ -50,7 +50,7 @@ class DaemonCmdActv extends Activator
     configTopDir = getProperty("configTopDir");
     statusSynapse = getProperty("statusSynapse");
 
-    if (!statusSynapse.equals("none"))
+    if (!statusSynapse.equals("N/A"))
     {
       statThread = new StatusThread(daemonName, statusSynapse);
       statThread.start();
@@ -426,8 +426,7 @@ class DaemonCmdActv extends Activator
     {
       long tick = 0L;
 
-      // First useful statistics aren't available for 1 min
-      try { Thread.sleep(60_000L); } catch (InterruptedException ie) {}
+      try { Thread.sleep(10_000L); } catch (InterruptedException ie) {}
       
       while (true)
       {

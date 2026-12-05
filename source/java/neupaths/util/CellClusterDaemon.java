@@ -101,7 +101,7 @@ public class CellClusterDaemon
   public static void main (String[] args)
   {
     byte[] cryptoKey = null;
-    String statusSynapse = "none";
+    String statusSynapse = "N/A";
     boolean runtimeLoggingSpecified = false;
     boolean traceLoggingSpecified = false;
     
@@ -185,16 +185,17 @@ public class CellClusterDaemon
     
     try
     {
-      String synapseName  = arguments.get("opt1");
-      String daemonName   = arguments.get("opt2");
-      String configTopDir = arguments.get("opt3");
+      String daemonSynapse = arguments.get("opt1");
+      String daemonName    = arguments.get("opt2");
+      String configTopDir  = arguments.get("opt3");
 
       // Override the domain if necessary
-      SynapseSpec daemonSynapseSpec = new SynapseSpec(synapseName);
+      SynapseSpec daemonSynapseSpec = new SynapseSpec(daemonSynapse);
       if (!daemonSynapseSpec.getDomain().equals(Dmn.CONTROL_DOMAIN))
       {
         System.out.println("Overriding domain ...");
         daemonSynapseSpec.updateDomain(Dmn.CONTROL_DOMAIN);
+        daemonSynapse = daemonSynapseSpec.toString();
       }
 
       // Create a random UUID to be used in daemon cell and temporary file names
@@ -221,7 +222,7 @@ public class CellClusterDaemon
       LogicCell daemonCell =
           new LogicCell(daemonName + "_" + uuid,
                         new String[] {
-                          daemonSynapseSpec.toString(),
+                          daemonSynapse,
                           internalSynapseName
                         },
                         new Activator[] {
@@ -254,9 +255,10 @@ public class CellClusterDaemon
       eventCell.start();
 
       System.out.println("Daemon ready.");
-      System.out.println("  Name:       " + daemonName);
-      System.out.println("  Synapse:    " + synapseName);
-      System.out.println("  Config Dir: " + configTopDir);
+      System.out.println("  Name:            " + daemonName);
+      System.out.println("  Daemon Synapse:  " + daemonSynapse);
+      System.out.println("  Status Synapse:  " + statusSynapse);
+      System.out.println("  Config Dir:      " + configTopDir);
 
       while (true)
       {

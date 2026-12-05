@@ -1,7 +1,7 @@
 <logic_cell>
   <name>ZA_Pressure</name>
   <synapses>
-    <synapse>Network#Stream#Peer#Zone_A#30011#localhost</synapse>
+    <synapse>Network#Stream#Peer#Zone_A#30012#localhost</synapse>
   </synapses>
   <activators>
     <activator>

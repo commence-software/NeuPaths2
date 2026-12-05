@@ -1,7 +1,7 @@
 <bridge_cell>
   <name>ZA_Bridge2</name>
   <synapses>
-    <synapse>Network#Stream#Peer#Zone_A#30010#localhost</synapse>
+    <synapse>Network#Stream#Peer#Zone_A#30011#localhost</synapse>
     <synapse>Network#Stream#Peer#Ops#30001#192.168.10.13</synapse>
   </synapses>
   <subscriptions>

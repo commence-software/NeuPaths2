@@ -4,6 +4,6 @@
     <synapse>Network#Stream#Listener#Ops#30001#192.168.10.9</synapse>
     <synapse>Network#Stream#Listener#Ops#30001#192.168.10.13</synapse>
     <synapse>Network#Stream#Listener#Ops#30002</synapse>
-    <synapse>Network#Stream#Listener#Observer#30003</synapse>
+    <synapse>Network#Stream#Listener#Obs#30003</synapse>
   </synapses>
 </router_cell>

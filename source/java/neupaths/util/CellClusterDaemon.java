@@ -103,6 +103,7 @@ public class CellClusterDaemon
   {
     byte[] cryptoKey = null;
     String statusSynapse = "N/A";
+    String statusInternalSynapse = "N/A";
     String statusInternalPeerSynapse = "N/A";
     boolean runtimeLoggingSpecified = false;
     boolean traceLoggingSpecified = false;
@@ -220,24 +221,27 @@ public class CellClusterDaemon
       SynapseSpec eventPeerSynapse = new SynapseSpec(eventSynapse);
       eventPeerSynapse.toggleMode();
 
-      // Create temp file name for status synapse
-      String statusSynapseFileName = System.getProperty("java.io.tmpdir") +
-                                     File.separator +
-                                     daemonName + "_status_" + uuid + ".syn";
+      if (!statusSynapse.equals("N/A"))
+      {
+        // Create temp file name for status synapse
+        String statusSynapseFileName = System.getProperty("java.io.tmpdir") +
+                                       File.separator +
+                                       daemonName + "_status_" + uuid + ".syn";
 
-      // Delete the file in case it exists
-      File statusTmpFile = new File(statusSynapseFileName);
-      statusTmpFile.delete();
+        // Delete the file in case it exists
+        File statusTmpFile = new File(statusSynapseFileName);
+        statusTmpFile.delete();
 
-      // Create event synapse name
-      String statusInternalSynapse = "Local#Stream#Listener#" +
-                                     Dmn.STATUS_DOMAIN + "#" +
-                                     statusSynapseFileName;
+        // Create event synapse name
+        statusInternalSynapse = "Local#Stream#Listener#" +
+                                Dmn.STATUS_DOMAIN + "#" +
+                                statusSynapseFileName;
 
-      SynapseSpec statusInternalSynapseSpec =
-        new SynapseSpec(statusInternalSynapse);
-      statusInternalSynapseSpec.toggleMode();
-      statusInternalPeerSynapse = statusInternalSynapseSpec.toString();
+        SynapseSpec statusInternalSynapseSpec =
+          new SynapseSpec(statusInternalSynapse);
+        statusInternalSynapseSpec.toggleMode();
+        statusInternalPeerSynapse = statusInternalSynapseSpec.toString();
+      }
 
       ArrayList<String> daemonSynapseList = new ArrayList<>();
       daemonSynapseList.add(daemonSynapse);

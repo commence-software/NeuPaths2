@@ -522,7 +522,9 @@ abstract class Bnd_Binder
     peerInfoMutex.lock();
     try
     {
-      value = new Bnd_PeerInfo(peerInfoMap.get(synapseInstanceID));
+      Bnd_PeerInfo orig = peerInfoMap.get(synapseInstanceID);
+      if (orig != null)
+        value = new Bnd_PeerInfo(orig);  // Make a copy
     }
     finally
     {

@@ -103,7 +103,7 @@ public class CellClusterDaemon
   {
     byte[] cryptoKey = null;
     String statusSynapse = "N/A";
-    String statusInternalSynapse = "N/A";
+    String statusInternalPeerSynapse = "N/A";
     boolean runtimeLoggingSpecified = false;
     boolean traceLoggingSpecified = false;
     
@@ -164,10 +164,6 @@ public class CellClusterDaemon
         statusSynapseSpec.updateDomain(Dmn.STATUS_DOMAIN);
         statusSynapse = statusSynapseSpec.toString();
       }
-
-      SynapseSpec statusInternalSynapseSpec = new SynapseSpec(statusSynapse);
-      statusInternalSynapseSpec.toggleMode();
-      statusInternalSynapse = statusInternalSynapseSpec.toString();
     }
       
     if (arguments.contains("r") || arguments.contains("runtime"))
@@ -224,12 +220,32 @@ public class CellClusterDaemon
       SynapseSpec eventPeerSynapse = new SynapseSpec(eventSynapse);
       eventPeerSynapse.toggleMode();
 
+      // Create temp file name for status synapse
+      String statusSynapseFileName = System.getProperty("java.io.tmpdir") +
+                                     File.separator +
+                                     daemonName + "_status_" + uuid + ".syn";
+
+      // Delete the file in case it exists
+      File statusTmpFile = new File(statusSynapseFileName);
+      statusTmpFile.delete();
+
+      // Create event synapse name
+      String statusInternalSynapse = "Local#Stream#Listener#" +
+                                     Dmn.STATUS_DOMAIN + "#" +
+                                     statusSynapseFileName;
+
+      SynapseSpec statusInternalSynapseSpec =
+        new SynapseSpec(statusInternalSynapse);
+      statusInternalSynapseSpec.toggleMode();
+      statusInternalPeerSynapse = statusInternalSynapseSpec.toString();
+
       ArrayList<String> daemonSynapseList = new ArrayList<>();
       daemonSynapseList.add(daemonSynapse);
       daemonSynapseList.add(eventSynapse);
       if (!statusSynapse.equals("N/A"))
       {
         daemonSynapseList.add(statusSynapse);
+        daemonSynapseList.add(statusInternalSynapse);
       }
 
       // Create the daemon cell
@@ -244,7 +260,7 @@ public class CellClusterDaemon
       daemonCell.setProperty("daemonName", daemonName);
       daemonCell.setProperty("daemonID", uuid.toString());
       daemonCell.setProperty("configTopDir", configTopDir);
-      daemonCell.setProperty("statusSynapse", statusInternalSynapse);
+      daemonCell.setProperty("statusSynapse", statusInternalPeerSynapse);
 
       // Make sure global subscriptions don't leak out of daemon
       daemonCell.disableGlobalSubscriptionPropagation();

@@ -12,13 +12,14 @@ public class ObserverConsole
     ExtractorCell stateExtr =
       new ExtractorCell("StateChangeExtractor",
                         new String[] {
-                          "Network#Stream#Peer#Daemon:Stat#40004#192.168.4.22",
-                          "Network#Stream#Peer#Daemon:Stat#40004#192.168.5.39"
+                          "Network#Stream#Peer#Daemon:Stat#40002#192.168.4.29",
+                          "Network#Stream#Peer#Daemon:Stat#40002#192.168.5.39"
                         },
                         new ExtractorSubscriptionSpec("CellStateInjector",
                                                       "StateChange",
                                                       "Daemon:Stat"),
                         null);
+    stateExtr.start();
 
     Thread monitorState = new Thread(() ->
     {

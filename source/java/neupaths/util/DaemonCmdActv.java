@@ -400,7 +400,7 @@ class DaemonCmdActv extends Activator
   {
     StatusThread (String daemonName, String statusSynapse)
     {
-      super(daemonName + "Status Thread");
+      super(daemonName + " Status Thread");
       setDaemon(true);
 
       cellStates = new HashMap<UUID, CellState>();

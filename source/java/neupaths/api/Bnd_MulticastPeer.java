@@ -246,7 +246,7 @@ final class Bnd_MulticastPeer extends Bnd_Binder
           }
           catch (Excp_SynapseFatal tfe)
           {
-            nucleus.getCell().logEvent(EventType.ERROR,
+            nucleus.getCell().logEvent(EventType.WARNING,
                                        getName(),
                                        "Synapse failed on receive",
                                        tfe);

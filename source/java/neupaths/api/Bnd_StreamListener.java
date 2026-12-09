@@ -182,7 +182,7 @@ final class Bnd_StreamListener extends Bnd_Binder
         nucleus.getCell().logEvent(EventType.ERROR,
                                    getName(),
                                    "Could not open listen synapse " +
-                                     listenAddress,
+                                   listenAddress,
                                    tfe);
 
         // Terminate thread
@@ -482,7 +482,7 @@ final class Bnd_StreamListener extends Bnd_Binder
           }
           catch (Excp_SynapseFatal tfe)
           {
-            nucleus.getCell().logEvent(EventType.ERROR,
+            nucleus.getCell().logEvent(EventType.WARNING,
                                        getName(),
                                        "Peer synapse failed on receive",
                                        tfe);
@@ -525,7 +525,7 @@ final class Bnd_StreamListener extends Bnd_Binder
           }
           catch (Excp_SynapseFatal sfe)
           {
-            nucleus.getCell().logEvent(EventType.ERROR,
+            nucleus.getCell().logEvent(EventType.WARNING,
                                        getName(),
                                        "Failed to send message on synapse " +
                                        peerInfo.toPeerSynapse.getInstanceID(),
@@ -543,7 +543,7 @@ final class Bnd_StreamListener extends Bnd_Binder
       }
       else
       {
-        nucleus.getCell().logEvent(EventType.ERROR,
+        nucleus.getCell().logEvent(EventType.WARNING,
                                    getName(),
                                    "Peer " + peerSynapseInstanceID + " unknown");
       }  // if peerInfo != null
@@ -606,7 +606,7 @@ final class Bnd_StreamListener extends Bnd_Binder
               catch (Excp_SynapseFatal sfe)
               {
                 nucleus.getCell().logEvent
-                  (EventType.ERROR,
+                  (EventType.WARNING,
                    getName(),
                    "Failed to send heartbeat on synapse " +
                    peerInfo.toPeerSynapse.getInstanceID(),

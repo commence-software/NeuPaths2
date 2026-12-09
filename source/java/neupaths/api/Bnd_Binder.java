@@ -219,7 +219,7 @@ abstract class Bnd_Binder
       }
       else
       {
-        nucleus.getCell().logEvent(EventType.ERROR,
+        nucleus.getCell().logEvent(EventType.WARNING,
                                    threadName,
                                    "Peer " + synapseInstanceID + " unknown");
       }  // if peerInfo != null
@@ -276,7 +276,7 @@ abstract class Bnd_Binder
             }
             catch (Excp_SynapseFatal tfe)
             {
-              nucleus.getCell().logEvent(EventType.ERROR,
+              nucleus.getCell().logEvent(EventType.WARNING,
                                          threadName,
                                          "Failed to send subscription",
                                          tfe);

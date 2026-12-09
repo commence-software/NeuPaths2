@@ -448,7 +448,7 @@ final class Bnd_UnicastPeer extends Bnd_Binder
           }
           catch (Excp_SynapseFatal tfe)
           {
-            nucleus.getCell().logEvent(EventType.ERROR,
+            nucleus.getCell().logEvent(EventType.WARNING,
                                        getName(),
                                        "Synapse failed on receive",
                                        tfe);
@@ -491,7 +491,7 @@ final class Bnd_UnicastPeer extends Bnd_Binder
           }
           catch (Excp_SynapseFatal sfe)
           {
-            nucleus.getCell().logEvent(EventType.ERROR,
+            nucleus.getCell().logEvent(EventType.WARNING,
                                        getName(),
                                        "Failed to send message on synapse " +
                                        sendSynapse.getInstanceID(),
@@ -520,7 +520,7 @@ final class Bnd_UnicastPeer extends Bnd_Binder
       }
       else
       {
-        nucleus.getCell().logEvent(EventType.ERROR,
+        nucleus.getCell().logEvent(EventType.WARNING,
                                    getName(),
                                    "Peer " + receiveSynapse.getInstanceID() + " unknown");
 
@@ -583,7 +583,7 @@ final class Bnd_UnicastPeer extends Bnd_Binder
               catch (Excp_SynapseFatal sfe)
               {
                 nucleus.getCell().logEvent
-                  (EventType.ERROR,
+                  (EventType.WARNING,
                    getName(),
                    "Failed to send heartbeat on synapse " +
                    sendSynapse.getInstanceID(),

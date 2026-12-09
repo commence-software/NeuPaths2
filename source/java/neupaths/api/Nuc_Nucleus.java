@@ -1121,7 +1121,25 @@ final class Nuc_Nucleus
         }
 
         // Process message
-        if (msg instanceof Msg_Subscription)
+        if (msg instanceof Msg_Heartbeat)
+        {
+          peerMutex.lock();
+          try
+          {
+            Nuc_PeerInfo peerInfo = peerMap.get(msg.arrivalSynapseInstanceID);
+      
+            if (peerInfo != null)
+            {
+              Bnd_Binder binder = binders.get(peerInfo.binderInstanceID);
+              binder.heartbeat(msg.arrivalSynapseInstanceID, getName());
+            }
+          }
+          finally
+          {
+            peerMutex.unlock();
+          }
+        }
+        else if (msg instanceof Msg_Subscription)
         {
           Msg_Subscription subscribeMsg = (Msg_Subscription) msg;
           subscribe(subscribeMsg, getName());

@@ -132,7 +132,7 @@ final class Bnd_MulticastPeer extends Bnd_Binder
 
       setState(CellState.DEGRADED);
       
-      // Start join thread
+      // Start peer thread
       peerThread = new PeerThread();
       peerThread.start();
     }
@@ -222,8 +222,7 @@ final class Bnd_MulticastPeer extends Bnd_Binder
                                      receiveSynapse.getInstanceID(),  // fromPeerSynapseInstanceID
                                      sendSynapse.getInstanceID(),     // toPeerSynapseInstanceID
                                      receiveSynapse,                  // fromPeerSynapse
-                                     sendSynapse,                     // toPeerSynapse
-                                     null),                           // peerThread
+                                     sendSynapse),                    // toPeerSynapse
                     getName());
 
         nucleus.handlePeerJoin(nucleus.getCell().getName() + " (" + synName.getOption(0) + ")",

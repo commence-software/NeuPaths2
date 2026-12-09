@@ -5,6 +5,7 @@ package neupaths.api;
 
 import java.nio.ByteBuffer;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.UUID;
 
@@ -75,6 +76,7 @@ abstract class Bnd_Binder
     //-------------------------------------------------------------------------
 
     subscriptionRefreshThread = null;
+    heartbeatMonitorThread = null;
 
     subscriptionRefreshIntervalMs = new SafeLong(1500L); // Default refresh of 1 sec
 
@@ -146,6 +148,12 @@ abstract class Bnd_Binder
       subscriptionRefreshThread = new SubscriptionRefreshThread();
       subscriptionRefreshThread.start();
     }
+
+    if (synName.getType() != Syn_Type.MULTICAST)
+    {
+      heartbeatMonitorThread = new HeartbeatMonitorThread();
+      heartbeatMonitorThread.start();
+    }
   }
   
   //---------------------------------------------------------------------------
@@ -153,7 +161,7 @@ abstract class Bnd_Binder
   void
   stop ()
   {
-    // Tell subscription refresh thread to terminate
+    // Tell threads to terminate
     terminate.set();
 
     if (subscriptionRefreshThread != null)
@@ -164,6 +172,13 @@ abstract class Bnd_Binder
       subscriptionRefreshThread = null;
     }
 
+    if (heartbeatMonitorThread != null)
+    {
+      // Interrupt heartbeat monitor thread in case it's sleeping
+      heartbeatMonitorThread.interrupt();
+      heartbeatMonitorThread = null;
+    }
+    
     // Clear peer map
     peerInfoMutex.lock();
     try
@@ -187,7 +202,7 @@ abstract class Bnd_Binder
 
     if (getState() == CellState.ONLINE)
     {
-      Bnd_PeerInfo peerInfo = getPeerInfo(synapseInstanceID, threadName);
+      Bnd_PeerInfo peerInfo = getPeerInfo(synapseInstanceID, threadName, false);
 
       if (peerInfo != null)
       {
@@ -276,6 +291,17 @@ abstract class Bnd_Binder
     }  // for each subscription
   }
 
+  //---------------------------------------------------------------------------
+
+  void
+  heartbeat (UUID synapseInstanceID, String threadName)
+  {
+    Bnd_PeerInfo peerInfo = getPeerInfo(synapseInstanceID, threadName, false);
+    
+    if (peerInfo != null)
+      peerInfo.heartbeat = System.currentTimeMillis();
+  }
+  
   //---------------------------------------------------------------------------
 
   void
@@ -514,17 +540,23 @@ abstract class Bnd_Binder
 
   //---------------------------------------------------------------------------
 
-  protected Bnd_PeerInfo getPeerInfo (UUID   synapseInstanceID,
-                                      String threadName)
+  protected Bnd_PeerInfo getPeerInfo (UUID    synapseInstanceID,
+                                      String  threadName,
+                                      boolean copy)
   {
     Bnd_PeerInfo value = null;
 
     peerInfoMutex.lock();
     try
     {
-      Bnd_PeerInfo orig = peerInfoMap.get(synapseInstanceID);
-      if (orig != null)
-        value = new Bnd_PeerInfo(orig);  // Make a copy
+      Bnd_PeerInfo curr = peerInfoMap.get(synapseInstanceID);
+      if (curr != null)
+      {
+        if (copy)
+          value = new Bnd_PeerInfo(curr);  // Make a copy
+        else
+          value = curr;
+      }
     }
     finally
     {
@@ -573,7 +605,8 @@ abstract class Bnd_Binder
                                 String threadName)
   {
     Bnd_PeerInfo peerInfo = getPeerInfo(synapseInstanceID,
-                                        threadName + "[terminatePeer]");
+                                        threadName + "[terminatePeer]",
+                                        false);
     
     if (peerInfo != null)
     {
@@ -615,6 +648,9 @@ abstract class Bnd_Binder
       {
         if (peerInfo.peerThread != null)
           peerInfo.peerThread.interrupt();
+
+        if (peerInfo.heartbeatThread != null)
+          peerInfo.heartbeatThread.interrupt();
       }
     }
     finally
@@ -676,11 +712,81 @@ abstract class Bnd_Binder
     
   }  // end class SubscriptionRefreshThread
 
+  //---------------------------------------------------------------------------
+  
+  private final class HeartbeatMonitorThread extends Thread
+  {
+    HeartbeatMonitorThread ()
+    {
+      super(cellName + " (" + cellInstanceID + ") Heartbeat Monitor");
+      
+      String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
+      
+      if (gracefulTerminate == null ||
+          gracefulTerminate.equals("n") ||
+          gracefulTerminate.equals("N"))
+      {
+        setDaemon(true);
+      }
+    }
+    
+    @Override
+    public void run ()
+    {
+      while (terminate.isNotSet())
+      {
+        try
+        {
+          Thread.sleep(1250L);
+
+          if (Bnd_Binder.this.getState() == CellState.ONLINE)
+          {
+            LinkedList<Bnd_PeerInfo> expired = new LinkedList<>();
+            
+            long currentTime = System.currentTimeMillis();
+
+            peerInfoMutex.lock();
+            try
+            {
+              for (Bnd_PeerInfo peerInfo : peerInfoMap.values())
+              {
+                if (peerInfo.fromPeerSynapse != null &&
+                    peerInfo.fromPeerSynapse.getState() == Syn_State.CONNECTED)
+                {
+                  if ((currentTime - peerInfo.heartbeat) > 1500L)
+                  {
+                    expired.add(peerInfo);
+                  }
+                }
+              }
+            }
+            finally
+            {
+              peerInfoMutex.unlock();
+            }
+
+            for (Bnd_PeerInfo peerInfo : expired)
+            {
+              terminatePeer(peerInfo, getName());
+            }
+          }  // if binder online
+        }
+        catch (InterruptedException ie)
+        {
+          // Ignore
+        }
+      }  // while terminate.isNotSet()
+      
+    }  // end run
+    
+  }  // end class HeartbeatMonitorThread
+
   //===========================================================================
   //  MEMBERS
   //===========================================================================
 
   private SubscriptionRefreshThread subscriptionRefreshThread;
+  private HeartbeatMonitorThread heartbeatMonitorThread;
   private SafeBoolean terminate;
   private HashMap<UUID, Bnd_PeerInfo> peerInfoMap;
   private ReentrantLock peerInfoMutex;

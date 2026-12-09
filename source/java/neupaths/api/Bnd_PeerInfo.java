@@ -20,8 +20,7 @@ final class Bnd_PeerInfo
      UUID        fromPeerSynapseInstanceID,
      UUID        toPeerSynapseInstanceID,
      Syn_Synapse fromPeerSynapse,
-     Syn_Synapse toPeerSynapse,
-     Thread      peerThread)
+     Syn_Synapse toPeerSynapse)
   {
     this.binderInstanceID = binderInstanceID;
     this.cellInstanceID = cellInstanceID;
@@ -31,7 +30,12 @@ final class Bnd_PeerInfo
     this.toPeerSynapseInstanceID = toPeerSynapseInstanceID;
     this.fromPeerSynapse = fromPeerSynapse;
     this.toPeerSynapse = toPeerSynapse;
-    this.peerThread = peerThread;
+    
+    peerThread = null;
+    heartbeatThread = null;
+
+    heartbeat = System.currentTimeMillis();
+    dying = false;
   }
 
   Bnd_PeerInfo (Bnd_PeerInfo pi)
@@ -45,6 +49,9 @@ final class Bnd_PeerInfo
     fromPeerSynapse = pi.fromPeerSynapse;
     toPeerSynapse = pi.toPeerSynapse;
     peerThread = pi.peerThread;
+    heartbeatThread = pi.heartbeatThread;
+    heartbeat = pi.heartbeat;
+    dying = pi.dying;
   }
   
   @Override
@@ -72,4 +79,7 @@ final class Bnd_PeerInfo
   Syn_Synapse fromPeerSynapse;
   Syn_Synapse toPeerSynapse;
   Thread      peerThread;
+  Thread      heartbeatThread;
+  long        heartbeat;
+  boolean     dying;
 }

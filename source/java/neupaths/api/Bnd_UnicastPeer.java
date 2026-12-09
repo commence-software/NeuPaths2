@@ -103,6 +103,7 @@ final class Bnd_UnicastPeer extends Bnd_Binder
     joinThread = null;
     terminateJoin = new SafeBoolean();
     peerThread = null;
+    heartbeatThread = null;
     terminatePeer = new SafeBoolean();
   }
   
@@ -153,12 +154,18 @@ final class Bnd_UnicastPeer extends Bnd_Binder
         joinThread.interrupt();
       }
 
-      // Tell peer thread to terminate
+      // Tell peer threads to terminate
       terminatePeer.set();
 
       // Interrupt peer thread in case it is blocked
       peerThread.interrupt();
 
+      if (heartbeatThread != null)
+      {
+        // Interrupt hearbeat thread in case it is blocked
+        heartbeatThread.interrupt();
+      }
+      
       super.stop();
     }
   }
@@ -296,8 +303,7 @@ final class Bnd_UnicastPeer extends Bnd_Binder
                          receiveSynapse.getInstanceID(),
                          sendSynapse.getInstanceID(),
                          receiveSynapse,
-                         sendSynapse,
-                         null);
+                         sendSynapse);
     setPeerInfo(receiveSynapse.getInstanceID(),
                 peerInfo,
                 threadName);
@@ -353,6 +359,8 @@ final class Bnd_UnicastPeer extends Bnd_Binder
           joinThread = null;
           peerThread = new PeerThread();
           peerThread.start();
+          heartbeatThread = new HeartbeatThread();
+          heartbeatThread.start();
           return;
         }
         catch (Excp_NeuPaths be)
@@ -422,7 +430,7 @@ final class Bnd_UnicastPeer extends Bnd_Binder
       boolean peerLeft = false;
 
       Bnd_PeerInfo peerInfo =
-          getPeerInfo(receiveSynapse.getInstanceID(), getName());
+        getPeerInfo(receiveSynapse.getInstanceID(), getName(), false);
 
       if (peerInfo != null)
       {
@@ -479,17 +487,21 @@ final class Bnd_UnicastPeer extends Bnd_Binder
           
           try
           {
-            send(receiveSynapse.getInstanceID(), leaveMsg);
+            sendMessage(sendSynapse, leaveMsg, getName());
           }
           catch (Excp_SynapseFatal sfe)
           {
             nucleus.getCell().logEvent(EventType.ERROR,
                                        getName(),
                                        "Failed to send message on synapse " +
-                                         receiveSynapse.getInstanceID(),
+                                       sendSynapse.getInstanceID(),
                                        sfe);
           }
         }
+        
+        // Force heartbeat thread to terminate
+        peerInfo.dying = true;
+        heartbeatThread.interrupt();
         
         terminatePeer(peerInfo, getName());
         
@@ -518,7 +530,79 @@ final class Bnd_UnicastPeer extends Bnd_Binder
 
   }  // end class PeerThread
   
-  
+  //---------------------------------------------------------------------------
+  // HeartbeatThread
+  //
+  // Periodically sends heartbeat to peer.
+  //---------------------------------------------------------------------------
+  private final class HeartbeatThread extends Thread
+  {
+    HeartbeatThread ()
+    {
+      super(cellName + " (" + cellInstanceID + ") Unicast Heartbeat (" +
+            receiveSynapse.getInstanceID() + ")");
+      
+      String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
+      
+      if (gracefulTerminate == null ||
+          gracefulTerminate.equals("N"))
+      {
+        setDaemon(true);
+      }
+    }
+    
+    @Override
+    public
+    void
+    run ()
+    {
+      while (terminatePeer.isNotSet())
+      {
+        try
+        {
+          Bnd_PeerInfo peerInfo =
+            getPeerInfo(receiveSynapse.getInstanceID(), getName(), false);
+
+          if (peerInfo != null)
+          {
+            // If peer is dying, terminate the thread
+            if (peerInfo.dying)
+            {
+              heartbeatThread = null;
+              return;
+            }
+            
+            if (sendSynapse.getState() == Syn_State.CONNECTED)
+            {
+              Msg_Heartbeat heartbeatMsg = new Msg_Heartbeat();
+
+              try
+              {
+                sendMessage(sendSynapse, heartbeatMsg, getName());
+              }
+              catch (Excp_SynapseFatal sfe)
+              {
+                nucleus.getCell().logEvent
+                  (EventType.ERROR,
+                   getName(),
+                   "Failed to send heartbeat on synapse " +
+                   sendSynapse.getInstanceID(),
+                   sfe);
+              }
+            }
+          }  // if peerInfo != null
+          
+          Thread.sleep(1000L);
+        }
+        catch (InterruptedException ie)
+        {
+          // Ignore
+        }
+      }  // while (terminatePeers.isNotSet())
+    }  // end run
+    
+  }  // end class HeartbeatThread
+
   //===========================================================================
   //  MEMBERS
   //===========================================================================
@@ -531,6 +615,7 @@ final class Bnd_UnicastPeer extends Bnd_Binder
   private JoinThread joinThread;
   private SafeBoolean terminateJoin;
   private PeerThread peerThread;
+  private HeartbeatThread heartbeatThread;
   private SafeBoolean terminatePeer;
 
   private static final int JOIN_RETRY_INTERVAL_SECS = 1;

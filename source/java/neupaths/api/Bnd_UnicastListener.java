@@ -578,6 +578,9 @@ final class Bnd_UnicastListener extends Bnd_Binder
     void
     run ()
     {
+      // Give phase 2 join ack time to reach peer
+      try { Thread.sleep(750L); } catch (InterruptedException ie) {}
+      
       while (terminatePeers.isNotSet())
       {
         try

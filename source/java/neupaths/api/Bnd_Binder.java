@@ -595,7 +595,7 @@ abstract class Bnd_Binder
       {
         nucleus.getCell().logEvent(EventType.RUNTIME,
                                    threadName + "[clearPeerInfo]",
-                                   "RUNTIME,BINDER_BASE,PEER,3,Removed " + value.cellName);
+                                   "RUNTIME,BINDER_BASE,PEER,3,Removed " + value.cellName + " (" + synapseInstanceID + ")");
       }
     }
     finally
@@ -778,6 +778,35 @@ abstract class Bnd_Binder
 
             for (Bnd_PeerInfo peerInfo : expired)
             {
+              if (nucleus.getCell().isRuntimeLoggingEnabled())
+              {
+                String localName = "unknown";
+                String remoteName = "unknown";
+  
+                try 
+                {
+                  localName = peerInfo.fromPeerSynapse.getLocalName();
+                }
+                catch (Excp_SynapseFatal sfe)
+                {
+                  localName = "unknown";
+                }
+
+                try
+                {
+                  remoteName = peerInfo.fromPeerSynapse.getRemoteName();
+                }
+                catch (Excp_SynapseFatal sfe)
+                {
+                  remoteName = "unknown";
+                }
+
+                nucleus.getCell().logEvent(EventType.RUNTIME,
+                                           getName(),
+                                           localName + " / " + remoteName +
+                                           " missed heartbeat");
+              }
+
               terminatePeer(peerInfo, getName());
             }
           }  // if binder online

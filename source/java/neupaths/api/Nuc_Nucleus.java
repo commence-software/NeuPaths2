@@ -1342,6 +1342,8 @@ final class Nuc_Nucleus
 
         try
         {
+          Bnd_Binder xmitBinder = null;
+          
           peerMutex.lock();
           try
           {
@@ -1349,9 +1351,7 @@ final class Nuc_Nucleus
 
             if (peerInfo != null)
             {
-              Bnd_Binder binder = binders.get(peerInfo.binderInstanceID);
-
-              binder.send(msgEntry.synapseInstanceID, msgEntry.msg);
+              xmitBinder = binders.get(peerInfo.binderInstanceID);
             }
             else
             {
@@ -1363,6 +1363,11 @@ final class Nuc_Nucleus
           finally
           {
             peerMutex.unlock();
+          }
+
+          if (xmitBinder != null)
+          {
+            xmitBinder.send(msgEntry.synapseInstanceID, msgEntry.msg);
           }
         }
         catch (Excp_SynapseFatal sfe)

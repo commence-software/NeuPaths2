@@ -254,6 +254,8 @@ abstract class Bnd_Binder
                                subscription.getReceptorName(),
                                subscription.getDomain());
 
+      LinkedList<Bnd_PeerInfo> xmitPeers = new LinkedList<>();
+      
       peerInfoMutex.lock();
       try
       {
@@ -268,25 +270,30 @@ abstract class Bnd_Binder
                !subscription.isLoopback() &&
                !subscription.getTransmitterName().equals(Cdet.CDET_DETECTION_TRANSMITTER))
           {
-            try
-            {
-              sendMessage(peerInfo.toPeerSynapse,
-                          subscribeMsg,
-                          threadName);
-            }
-            catch (Excp_SynapseFatal tfe)
-            {
-              nucleus.getCell().logEvent(EventType.WARNING,
-                                         threadName,
-                                         "Failed to send subscription",
-                                         tfe);
-            }
+            xmitPeers.add(new Bnd_PeerInfo(peerInfo));  // Make a copy
           }
         }  // for each peer
       }
       finally
       {
         peerInfoMutex.unlock();
+      }
+
+      for (Bnd_PeerInfo peerInfo : xmitPeers)
+      {
+        try
+        {
+          sendMessage(peerInfo.toPeerSynapse,
+                      subscribeMsg,
+                      threadName);
+        }
+        catch (Excp_SynapseFatal tfe)
+        {
+          nucleus.getCell().logEvent(EventType.WARNING,
+                                     threadName,
+                                     "Failed to send subscription",
+                                     tfe);
+        }
       }
     }  // for each subscription
   }

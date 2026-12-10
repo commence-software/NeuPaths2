@@ -1079,7 +1079,9 @@ final class Nuc_Nucleus
   {
     ReceiveThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Nucleus Receive");
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Nucleus Receive");
       
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
@@ -1296,7 +1298,9 @@ final class Nuc_Nucleus
   {
     TransmitThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Nucleus Transmit");
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Nucleus Transmit");
 
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
 
@@ -1351,7 +1355,7 @@ final class Nuc_Nucleus
             }
             else
             {
-              cell.logEvent(EventType.ERROR,
+              cell.logEvent(EventType.WARNING,
                             getName(),
                             "Peer not found: " + msgEntry.synapseInstanceID);
             }
@@ -1363,7 +1367,7 @@ final class Nuc_Nucleus
         }
         catch (Excp_SynapseFatal sfe)
         {
-          cell.logEvent(EventType.ERROR,
+          cell.logEvent(EventType.WARNING,
                         getName(),
                         "Failed to send message on synapse " +
                           msgEntry.synapseInstanceID,
@@ -1387,7 +1391,9 @@ final class Nuc_Nucleus
   {
     StimuliHistoryThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Nucleus Stimuli History");
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Nucleus Stimuli History");
 
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
 
@@ -1450,7 +1456,9 @@ final class Nuc_Nucleus
   {
     SubscriptionTraceThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Nucleus Subscription Trace");
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Nucleus Subscription Trace");
       
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
@@ -1524,7 +1532,9 @@ final class Nuc_Nucleus
   {
     StatisticsThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Nucleus Statistics");
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Nucleus Statistics");
       
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       

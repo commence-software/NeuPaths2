@@ -171,9 +171,10 @@ final class Bnd_MulticastPeer extends Bnd_Binder
   {
     PeerThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Multicast Peer (" +
-            receiveSynapse.getInstanceID() + ")");
-      
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Multicast Peer (" + receiveSynapse.getInstanceID() + ")");
+
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
       if (gracefulTerminate == null ||

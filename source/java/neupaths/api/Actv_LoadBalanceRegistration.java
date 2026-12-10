@@ -75,7 +75,9 @@ final class Actv_LoadBalanceRegistration extends Activator
   {
     RegistrationThread ()
     {
-      super(getCell().getName() + " (" + getCell().getInstanceID() + ") Registration");
+      super(getCell().getName() + " (" +
+            getCell().getInstanceID().toString().split("-")[4] +
+            ") Registration");
       setDaemon(true);
     }
 

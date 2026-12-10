@@ -329,9 +329,10 @@ final class Bnd_UnicastPeer extends Bnd_Binder
   {
     JoinThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Unicast Join (" +
-            synName + ")");
-      
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Unicast Join (" + synName + ")");
+
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
       if (gracefulTerminate == null ||
@@ -408,9 +409,10 @@ final class Bnd_UnicastPeer extends Bnd_Binder
   {
     PeerThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Unicast Peer (" +
-            receiveSynapse.getInstanceID() + ")");
-      
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Unicast Peer (" + receiveSynapse.getInstanceID() + ")");
+
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
       if (gracefulTerminate == null ||
@@ -539,9 +541,10 @@ final class Bnd_UnicastPeer extends Bnd_Binder
   {
     HeartbeatThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Unicast Heartbeat (" +
-            receiveSynapse.getInstanceID() + ")");
-      
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Unicast Heartbeat (" + receiveSynapse.getInstanceID() + ")");
+
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
       if (gracefulTerminate == null ||

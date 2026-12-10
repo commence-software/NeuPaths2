@@ -1179,7 +1179,9 @@ public class Cell
   {
     StartupThread (ActivatorInfo info)
     {
-      super(name + " (" + instanceID + ") Startup for " + info.activator.getName());
+      super(name + " (" +
+            instanceID.toString().split("-")[4] +
+            ") Startup for " + info.activator.getName());
 
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
@@ -1235,7 +1237,9 @@ public class Cell
   {
     PulseThread ()
     {
-      super(name + " (" + instanceID + ") Pulse");
+      super(name + " (" +
+            instanceID.toString().split("-")[4] +
+            ") Pulse");
 
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
@@ -1282,7 +1286,9 @@ public class Cell
   {
     ActivatorThread (Activator activator)
     {
-      super(name + " (" + instanceID + ") Activator " + activator.getName());
+      super(name + " (" +
+            instanceID.toString().split("-")[4] +
+            ") Activator " + activator.getName());
 
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       

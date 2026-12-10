@@ -149,9 +149,10 @@ final class Bnd_UnicastListener extends Bnd_Binder
   {
     ListenThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Unicast Listener (" +
-            synName + ")");
-      
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Unicast Listener (" + synName + ")");
+
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
       if (gracefulTerminate == null ||
@@ -434,9 +435,10 @@ final class Bnd_UnicastListener extends Bnd_Binder
   {
     PeerThread (UUID peerSynapseInstanceID)
     {
-      super(cellName + " (" + cellInstanceID + ") Unicast Listener Peer (" +
-            peerSynapseInstanceID + ")");
-      
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4]  +
+            ") Unicast Listener Peer (" + peerSynapseInstanceID + ")");
+
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
       if (gracefulTerminate == null ||
@@ -556,9 +558,10 @@ final class Bnd_UnicastListener extends Bnd_Binder
   {
     HeartbeatThread (UUID peerSynapseInstanceID)
     {
-      super(cellName + " (" + cellInstanceID + ") Unicast Heartbeat (" +
-            peerSynapseInstanceID + ")");
-      
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Unicast Heartbeat (" + peerSynapseInstanceID + ")");
+
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
       if (gracefulTerminate == null ||

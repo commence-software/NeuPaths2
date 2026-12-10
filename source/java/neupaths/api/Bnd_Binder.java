@@ -671,7 +671,9 @@ abstract class Bnd_Binder
   {
     SubscriptionRefreshThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Subscription Refresh");
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Subscription Refresh");
       
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
@@ -718,7 +720,9 @@ abstract class Bnd_Binder
   {
     HeartbeatMonitorThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Heartbeat Monitor");
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Heartbeat Monitor");
       
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       

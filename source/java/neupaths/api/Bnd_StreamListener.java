@@ -149,9 +149,10 @@ final class Bnd_StreamListener extends Bnd_Binder
   {
     ListenThread ()
     {
-      super(cellName + " (" + cellInstanceID + ") Stream Listener (" +
-            synName + ")");
-      
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Stream Listener (" + synName + ")");
+
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
       if (gracefulTerminate == null ||
@@ -440,9 +441,10 @@ final class Bnd_StreamListener extends Bnd_Binder
   {
     PeerThread (UUID peerSynapseInstanceID)
     {
-      super(cellName + " (" + cellInstanceID + ") Stream Listener Peer (" +
-            peerSynapseInstanceID + ")");
-      
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Stream Listener Peer (" + peerSynapseInstanceID + ")");
+
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
       if (gracefulTerminate == null ||
@@ -562,9 +564,10 @@ final class Bnd_StreamListener extends Bnd_Binder
   {
     HeartbeatThread (UUID peerSynapseInstanceID)
     {
-      super(cellName + " (" + cellInstanceID + ") Stream Heartbeat (" +
-            peerSynapseInstanceID + ")");
-      
+      super(cellName + " (" +
+            cellInstanceID.toString().split("-")[4] +
+            ") Stream Heartbeat (" + peerSynapseInstanceID + ")");
+
       String gracefulTerminate = System.getenv("NEUPATHS_FORCE_GRACEFUL_TERMINATION");
       
       if (gracefulTerminate == null ||

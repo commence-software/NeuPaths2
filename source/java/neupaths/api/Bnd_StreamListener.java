@@ -172,27 +172,43 @@ final class Bnd_StreamListener extends Bnd_Binder
       Msg_NeuPaths msg = null;
       Msg_JoinAcknowledge joinAckMsg = null;
       Bnd_PeerInfo peerInfo = null;
-      
-      try
-      {
-        // Open the listen synapse (bind to listen address)
-        listenSynapse.open(listenAddress);
-      }
-      catch (Excp_SynapseFatal tfe)
-      {
-        nucleus.getCell().logEvent(EventType.ERROR,
-                                   getName(),
-                                   "Could not open listen synapse " +
-                                   listenAddress,
-                                   tfe);
 
-        // Terminate thread
-        listenThread = null;
-        return;
-      }
+      EstablishLoop:
+      while (terminateListener.isNotSet())
+      {
+        try
+        {
+          // Open the listen synapse (bind to listen address)
+          listenSynapse.open(listenAddress);
 
-      setState(CellState.ONLINE);
-      
+          setState(CellState.ONLINE);
+
+          break EstablishLoop;
+        }
+        catch (Excp_SynapseFatal tfe)
+        {
+          if (nucleus.getCell().isRuntimeLoggingEnabled())
+          {
+            nucleus.getCell().logEvent(EventType.WARNING,
+                                       getName(),
+                                       "Could not open listen synapse " +
+                                       listenAddress,
+                                       tfe);
+          }
+
+          // Try again in a little while
+          try
+          {
+            Thread.sleep(LISTEN_RETRY_INTERVAL_SECS * 1000);
+          }
+          catch (InterruptedException ie)
+          {
+            // Ignore
+          }
+        }
+
+      }  // while (terminateListener.isNotSet())
+
       ListenLoop:
       while (terminateListener.isNotSet())
       {
@@ -644,4 +660,6 @@ final class Bnd_StreamListener extends Bnd_Binder
   private ListenThread listenThread;
   private SafeBoolean terminateListener;
   private SafeBoolean terminatePeers;
+
+  private static final int LISTEN_RETRY_INTERVAL_SECS = 1;
 }

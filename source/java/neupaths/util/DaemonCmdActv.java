@@ -406,7 +406,7 @@ class DaemonCmdActv extends Activator
       cellStates = new HashMap<UUID, CellState>();
 
       stateInjector =
-        new InjectorCell("CellStateInjector",
+        new InjectorCell("CellStateReporter",
                          statusSynapse,
                          new TransmitterSpec("StateChange",
                                              CellStateChangeStim.TYPE_ID),
@@ -414,7 +414,7 @@ class DaemonCmdActv extends Activator
       stateInjector.start();
 
       statsInjector =
-        new InjectorCell("CellStatisticsInjector",
+        new InjectorCell("CellStatisticsReporter",
                          statusSynapse,
                          new TransmitterSpec("Statistics",
                                              CellStatisticsStim.TYPE_ID),

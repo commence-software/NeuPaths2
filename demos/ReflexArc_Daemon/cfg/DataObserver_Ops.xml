@@ -1,0 +1,11 @@
+<extractor_cell>
+  <name>DataObserver_Ops</name>
+  <synapses>
+    <synapse>Network#Stream#Peer#Obs#30003#192.168.5.39</synapse>
+  </synapses>
+  <subscription>
+    <cell_name>.*_Reflex|OpsTrend</cell_name>
+    <transmitter_name>Anomaly|Leak|SensorAlarm|Trend</transmitter_name>
+    <domain>Obs</domain>
+  </subscription>
+</extractor_cell>

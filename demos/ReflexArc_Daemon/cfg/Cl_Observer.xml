@@ -1,7 +1,8 @@
 <cell_cluster>
   <name>Cl_Observer</name>
   <cell_definitions>
-    <cell_definition>ObserverFeed.xml</cell_definition>
-    <cell_definition>ObserverIssueCmd.xml</cell_definition>
+    <cell_definition>StateObserver.xml</cell_definition>
+    <cell_definition>DataObserver_Ops.xml</cell_definition>
+    <cell_definition>DataObserver_ZA.xml</cell_definition>
   </cell_definitions>
 </cell_cluster>

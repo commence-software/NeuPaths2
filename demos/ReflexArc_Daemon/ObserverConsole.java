@@ -9,18 +9,15 @@ public class ObserverConsole
 {
   public static void main (String[] args)
   {
-    ExtractorCell stateExtr =
-      new ExtractorCell("StateChangeExtractor",
-                        new String[] {
-                          "Network#Stream#Peer#Daemon:Stat#40002#192.168.4.29",
-                          "Network#Stream#Peer#Daemon:Stat#40002#192.168.5.39"
-                        },
-                        new ExtractorSubscriptionSpec("CellStateInjector",
-                                                      "StateChange",
-                                                      "Daemon:Stat"),
-                        null);
-    stateExtr.start();
+    CellCluster cluster =
+      new CellCluster("cfg/Cl_Observer.xml",
+                      System.getProperty("user.dir") + File.separator + "cfg");
+    cluster.start();
 
+    ExtractorCell stateExtr = cluster.getCell("StateObserver");
+    ExtractorCell opsExtr = cluster.getCell("DataObserver_Ops");
+    ExtractorCell zaExtr = cluster.getCell("DataObserver_ZA");
+    
     Thread monitorState = new Thread(() ->
     {
       while (true)
@@ -31,6 +28,28 @@ public class ObserverConsole
     });
     monitorState.setDaemon(true);
     monitorState.start();
+
+    Thread monitorOps = new Thread(() ->
+    {
+      while (true)
+      {
+        Stimulus s = opsExtr.extract();
+        System.out.println("[OPS] " + s);
+      }
+    });
+    monitorOps.setDaemon(true);
+    monitorOps.start();
+
+    Thread monitorZA = new Thread(() ->
+    {
+      while (true)
+      {
+        Stimulus s = zaExtr.extract();
+        System.out.println("[ZoneA] " + s);
+      }
+    });
+    monitorZA.setDaemon(true);
+    monitorZA.start();
 
     while (true)
     {

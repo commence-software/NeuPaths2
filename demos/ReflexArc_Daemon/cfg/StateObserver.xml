@@ -1,0 +1,12 @@
+<extractor_cell>
+  <name>StateObserver</name>
+  <synapses>
+    <synapse>Network#Stream#Peer#Daemon:Stat#40002#192.168.4.29</synapse>
+    <synapse>Network#Stream#Peer#Daemon:Stat#40002#192.168.5.39</synapse>
+  </synapses>
+  <subscription>
+    <cell_name>CellStateReporter</cell_name>
+    <transmitter_name>StateChange</transmitter_name>
+    <domain>Daemon:Stat</domain>
+  </subscription>
+</extractor_cell>

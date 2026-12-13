@@ -319,8 +319,11 @@ abstract class Bnd_Binder
     {
       for (Bnd_PeerInfo peerInfo : peerInfoMap.values())
       {
-        stats.accumulate(peerInfo.fromPeerSynapse.stats.snapshot());
-        stats.accumulate(peerInfo.toPeerSynapse.stats.snapshot());
+        if (peerInfo.fromPeerSynapse != null)
+          stats.accumulate(peerInfo.fromPeerSynapse.stats.snapshot());
+
+        if (peerInfo.toPeerSynapse != null)
+          stats.accumulate(peerInfo.toPeerSynapse.stats.snapshot());
       }
     }
     finally
@@ -339,11 +342,17 @@ abstract class Bnd_Binder
     {
       for (Bnd_PeerInfo peerInfo : peerInfoMap.values())
       {
-        stats.accumulate(peerInfo.fromPeerSynapse.stats.snapshot());
-        peerInfo.fromPeerSynapse.stats.promote();
-        
-        stats.accumulate(peerInfo.toPeerSynapse.stats.snapshot());
-        peerInfo.toPeerSynapse.stats.promote();
+        if (peerInfo.fromPeerSynapse != null)
+        {
+          stats.accumulate(peerInfo.fromPeerSynapse.stats.snapshot());
+          peerInfo.fromPeerSynapse.stats.promote();
+        }
+
+        if (peerInfo.toPeerSynapse != null)
+        {
+          stats.accumulate(peerInfo.toPeerSynapse.stats.snapshot());
+          peerInfo.toPeerSynapse.stats.promote();
+        }
       }
     }
     finally
@@ -369,11 +378,19 @@ abstract class Bnd_Binder
       int peerIndex = 0;
       for (Bnd_PeerInfo peerInfo : peerInfoMap.values())
       {
+        UUID fromPeerSynInstanceID = null;
+        if (peerInfo.fromPeerSynapse != null)
+          fromPeerSynInstanceID = peerInfo.fromPeerSynapse.getInstanceID();
+
+        UUID toPeerSynInstanceID = null;
+        if (peerInfo.toPeerSynapse != null)
+          toPeerSynInstanceID = peerInfo.toPeerSynapse.getInstanceID();
+
         String fromLocalName = "NONE";
         String fromRemoteName = "NONE";
         String toLocalName = "NONE";
         String toRemoteName = "NONE";
-        
+
         try
         {
           if (peerInfo.fromPeerSynapse != null)
@@ -416,8 +433,8 @@ abstract class Bnd_Binder
         
         peerStats[peerIndex] =
           new CellBinderPeerStatistics(peerInfo.binderInstanceID,
-                                       peerInfo.fromPeerSynapse.getInstanceID(),
-                                       peerInfo.toPeerSynapse.getInstanceID(),
+                                       fromPeerSynInstanceID,
+                                       toPeerSynInstanceID,
                                        fromLocalName,
                                        fromRemoteName,
                                        toLocalName,

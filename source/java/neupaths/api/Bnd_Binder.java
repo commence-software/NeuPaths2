@@ -360,10 +360,6 @@ abstract class Bnd_Binder
   retrieveStats ()
   {
     CellBinderPeerStatistics[] peerStats = null;
-    String fromLocalName = null;
-    String fromRemoteName = null;
-    String toLocalName = null;
-    String toRemoteName = null;
     
     peerInfoMutex.lock();
     try
@@ -373,9 +369,15 @@ abstract class Bnd_Binder
       int peerIndex = 0;
       for (Bnd_PeerInfo peerInfo : peerInfoMap.values())
       {
+        String fromLocalName = "NONE";
+        String fromRemoteName = "NONE";
+        String toLocalName = "NONE";
+        String toRemoteName = "NONE";
+        
         try
         {
-          fromLocalName = peerInfo.fromPeerSynapse.getLocalName();
+          if (peerInfo.fromPeerSynapse != null)
+            fromLocalName = peerInfo.fromPeerSynapse.getLocalName();
         }
         catch (Excp_SynapseFatal sfe)
         {
@@ -384,7 +386,8 @@ abstract class Bnd_Binder
         
         try
         {
-          fromRemoteName = peerInfo.fromPeerSynapse.getRemoteName();
+          if (peerInfo.fromPeerSynapse != null)
+            fromRemoteName = peerInfo.fromPeerSynapse.getRemoteName();
         }
         catch (Excp_SynapseFatal sfe)
         {
@@ -393,7 +396,8 @@ abstract class Bnd_Binder
         
         try
         {
-          toLocalName = peerInfo.toPeerSynapse.getLocalName();
+          if (peerInfo.toPeerSynapse != null)
+            toLocalName = peerInfo.toPeerSynapse.getLocalName();
         }
         catch (Excp_SynapseFatal sfe)
         {
@@ -402,7 +406,8 @@ abstract class Bnd_Binder
         
         try
         {
-          toRemoteName = peerInfo.toPeerSynapse.getRemoteName();
+          if (peerInfo.toPeerSynapse != null)
+            toRemoteName = peerInfo.toPeerSynapse.getRemoteName();
         }
         catch (Excp_SynapseFatal sfe)
         {

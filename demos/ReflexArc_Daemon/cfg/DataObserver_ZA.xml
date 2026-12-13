@@ -4,8 +4,8 @@
     <synapse>Network#Stream#Peer#Obs#30003#192.168.4.29</synapse>
   </synapses>
   <subscription>
-    <cell_name>.*_Reflex|OpsTrend</cell_name>
-    <transmitter_name>Anomaly|Leak|SensorAlarm|Trend</transmitter_name>
+    <cell_name>.*_Reflex</cell_name>
+    <transmitter_name>Anomaly|Leak|SensorAlarm</transmitter_name>
     <domain>Obs</domain>
   </subscription>
 </extractor_cell>

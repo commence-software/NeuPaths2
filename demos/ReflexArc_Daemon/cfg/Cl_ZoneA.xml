@@ -9,5 +9,6 @@
     <cell_definition>ZA_Reflex.xml</cell_definition>
     <cell_definition>ZA_Bridge1.xml</cell_definition>
     <cell_definition>ZA_Bridge2.xml</cell_definition>
+    <cell_definition>ZA_ObservationBridge.xml</cell_definition>
   </cell_definitions>
 </cell_cluster>

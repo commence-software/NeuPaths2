@@ -3,6 +3,5 @@
   <synapses>
     <synapse>Network#Stream#Listener#Zone_A#30001</synapse>
     <synapse>Network#Stream#Listener#Zone_A#30002</synapse>
-    <synapse>Network#Stream#Listener#obs#30003</synapse>
   </synapses>
 </router_cell>

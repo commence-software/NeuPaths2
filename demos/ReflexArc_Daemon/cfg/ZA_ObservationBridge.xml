@@ -1,0 +1,14 @@
+<bridge_cell>
+  <name>ZA_ObservationBridge</name>
+  <synapses>
+    <synapse>Network#Stream#Listener#Obs#30003#192.168.4.29</synapse>
+    <synapse>Network#Stream#Peer#Zone_A#30002#localhost</synapse>
+  </synapses>
+  <subscriptions>
+    <bridge_subscription>
+      <cell_name>.*_Reflex</cell_name>
+      <transmitter_name>Anomaly|Leak|SensorAlarm</transmitter_name>
+      <domain>Ops</domain>
+    </bridge_subscription>
+  </subscriptions>
+</bridge_cell>

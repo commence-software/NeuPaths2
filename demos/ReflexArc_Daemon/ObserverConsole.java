@@ -17,6 +17,7 @@ public class ObserverConsole
     ExtractorCell stateExtr = cluster.getCell("StateObserver");
     ExtractorCell opsExtr = cluster.getCell("DataObserver_Ops");
     ExtractorCell zaExtr = cluster.getCell("DataObserver_ZA");
+    ExtractorCell sensorExtr = cluster.getCell("SensorObserver_ZA");
     
     Thread monitorState = new Thread(() ->
     {
@@ -50,6 +51,17 @@ public class ObserverConsole
     });
     monitorZA.setDaemon(true);
     monitorZA.start();
+
+    Thread monitorSensors = new Thread(() ->
+    {
+      while (true)
+      {
+        Stimulus s = sensorExtr.extract();
+        System.out.println("[ZoneA] " + s.getProducerCellName() + " " + s);
+      }
+    });
+    monitorSensors.setDaemon(true);
+    monitorSensors.start();
 
     while (true)
     {

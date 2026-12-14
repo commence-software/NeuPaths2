@@ -10,5 +10,10 @@
       <transmitter_name>Anomaly|Leak|SensorAlarm</transmitter_name>
       <domain>Ops</domain>
     </bridge_subscription>
+    <bridge_subscription>
+      <cell_name>.*_Flow|.*_Pressure</cell_name>
+      <transmitter_name>Flow|Pressure</transmitter_name>
+      <domain>Ops</domain>
+    </bridge_subscription>
   </subscriptions>
 </bridge_cell>

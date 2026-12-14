@@ -1,0 +1,11 @@
+<extractor_cell>
+  <name>SensorObserver_ZA</name>
+  <synapses>
+    <synapse>Network#Stream#Peer#Obs#30003#192.168.4.29</synapse>
+  </synapses>
+  <subscription>
+    <cell_name>.*_Flow|.*_Pressure</cell_name>
+    <transmitter_name>Flow|Pressure</transmitter_name>
+    <domain>Obs</domain>
+  </subscription>
+</extractor_cell>

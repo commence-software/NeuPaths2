@@ -8,12 +8,12 @@
     <bridge_subscription>
       <cell_name>.*_Reflex</cell_name>
       <transmitter_name>Anomaly|Leak|SensorAlarm</transmitter_name>
-      <domain>Ops</domain>
+      <domain>Zone_A</domain>
     </bridge_subscription>
     <bridge_subscription>
       <cell_name>.*_Flow|.*_Pressure</cell_name>
       <transmitter_name>Flow|Pressure</transmitter_name>
-      <domain>Ops</domain>
+      <domain>Zone_A</domain>
     </bridge_subscription>
   </subscriptions>
 </bridge_cell>

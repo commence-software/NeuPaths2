@@ -105,7 +105,7 @@ public final class AnalyzeCellSystem
     System.out.println("{");
     System.out.println("  \"Format\": \"neupaths-topology/1\",");
     System.out.format ("  \"Generated\": \"%s\",\n", new Date());
-    System.out.format ("  \"Source\": \"%s\",\n", args[0]);
+    System.out.format ("  \"Source\": \"%s\",\n", systemDef);
     System.out.println("");
 
     System.out.println("  \"Cells\": [");

@@ -5,7 +5,6 @@
     <cluster_definition>Cl_OpsConsole.xml</cluster_definition>
     <cluster_definition>Cl_ZoneA.xml</cluster_definition>
     <cluster_definition>Cl_ZoneA_Acoustic.xml</cluster_definition>
-    <cluster_definition>Cl_ZoneB.xml</cluster_definition>
-    <cluster_definition>Cl_ZoneB_Acoustic.xml</cluster_definition>
+    <cluster_definition>Cl_Observer.xml</cluster_definition>
   </cluster_definitions>
 </cell_system>

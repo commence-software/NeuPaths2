@@ -6,6 +6,20 @@ package neupaths.api;
 import java.io.Serializable;
 import java.util.UUID;
 
+/**
+ * Provides accumulated statistics for a nucleus and individual statistics
+ * for each binder.
+ * <p>
+ * The {@link #counts()} are the cumulative stimuli statistics across all
+ * binders, and the {@link #averages()} are the cumulative stimuli averages
+ * across all binders.
+ * </p>
+ *
+ * @see StimuliStatisticsCounts
+ * @see StimuliStatisticsAverages
+ *
+ * @author Aaron Caraveo
+ */
 public record CellNucleusStatistics
   (UUID cellInstanceID,
    StimuliStatisticsCounts counts,

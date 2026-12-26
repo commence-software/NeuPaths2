@@ -106,14 +106,10 @@ public class CharacterStimulus extends Stimulus
 
   private char value;
 
-  /**
-   * The stimulus type name.  Used in event recordings.
-   */
+  /** The stimulus type's runtime name */
   public static final String TYPE_NAME = "CharacterStatus";
 
-  /**
-   * The stimulus type ID.  Used in receptor and transmitter specifications.
-   */
+  /** The stimulus type's runtime type ID */
   public static final UUID TYPE_ID = UUID.fromString("a88a3d1f-7c98-45c6-8825-91005bea5f6a");
 
   static final long serialVersionUID = 1410226421559104023L;

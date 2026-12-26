@@ -6,6 +6,15 @@ package neupaths.api;
 import java.io.Serializable;
 import java.util.UUID;
 
+/**
+ * Provides {@link Activator} statistics for the last 1 minute, 5 minutes
+ * and 10 minutes intervals.
+ *
+ * @see EvaluationStatisticsCounts
+ * @see EvaluationStatisticsAverages
+ *
+ * @author Aaron Caraveo
+ */
 public record CellActivatorStatistics
   (UUID cellInstanceID,
    String activatorName,

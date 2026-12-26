@@ -106,14 +106,10 @@ public class ByteStimulus extends Stimulus
 
   private byte value;
 
-  /**
-   * The stimulus type name.  Used in event recordings.
-   */
+  /** The stimulus type's runtime name */
   public static final String TYPE_NAME = "ByteStimulus";
 
-  /**
-   * The stimulus type ID.  Used in receptor and transmitter specifications.
-   */
+  /** The stimulus type's runtime type ID */
   public static final UUID TYPE_ID = UUID.fromString("57b0aa1c-91a7-47ae-8795-4055a49c88ac");
 
   static final long serialVersionUID = -7682063241375287548L;

@@ -10,6 +10,9 @@ package neupaths.api;
  */
 final public class Cryp
 {
+  /** 128-bit AES encryption */
   static final public byte AES_CIPHER = 1;
+
+  /** 128-bit Blowfish encryption */
   static final public byte BLOWFISH_CIPHER = 2;
 }

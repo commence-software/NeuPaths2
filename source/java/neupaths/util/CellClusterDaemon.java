@@ -68,6 +68,9 @@ import neupaths.api.*;
  * </p>
  * </ul>
  *
+ * @see CellStateChangeStim
+ * @see CellStatisticsStim
+ *
  * @author Aaron Caraveo
  */
 public class CellClusterDaemon

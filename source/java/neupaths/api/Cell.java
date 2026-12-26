@@ -979,6 +979,9 @@ public class Cell
     nucleus.publishSubscriptions();
   }
 
+  /**
+   * Retrieves the current statistics for the cell.
+   */
   public final
   CellStatistics
   retrieveStatistics ()

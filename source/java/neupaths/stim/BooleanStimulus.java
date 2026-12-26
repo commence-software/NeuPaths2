@@ -111,14 +111,10 @@ public class BooleanStimulus extends Stimulus
 
   private boolean value;
 
-  /**
-   * The stimulus type name.  Used in event recordings.
-   */
+  /** The stimulus type's runtime name */
   public static final String TYPE_NAME = "BooleanStimulus";
 
-  /**
-   * The stimulus type ID.  Used in receptor and transmitter specifications.
-   */
+  /** The stimulus type's runtime type ID */
   public static final UUID TYPE_ID = UUID.fromString("9c24b15c-4cfe-4a38-bc05-2152e8230a10");
 
   static final long serialVersionUID = 1675801684142253065L;

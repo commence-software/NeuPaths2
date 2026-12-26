@@ -106,14 +106,10 @@ public class IntegerStimulus extends Stimulus
 
   private int value;
 
-  /**
-   * The stimulus type name.  Used in event recordings.
-   */
+  /** The stimulus type's runtime name */
   public static final String TYPE_NAME = "IntegerStimulus";
 
-  /**
-   * The stimulus type ID.  Used in receptor and transmitter specifications.
-   */
+  /** The stimulus type's runtime type ID */
   public static final UUID TYPE_ID = UUID.fromString("706a8311-95b2-499a-938f-cb9e383a32df");
 
   static final long serialVersionUID = -7633151746586357800L;

@@ -147,14 +147,10 @@ public class DateStimulus extends Stimulus
 
   private Date value;
   
-  /**
-   * The stimulus type name.  Used in event recordings.
-   */
+  /** The stimulus type's runtime name */
   public static final String TYPE_NAME = "DateStimulus";
 
-  /**
-   * The stimulus type ID.  Used in receptor and transmitter specifications.
-   */
+  /** The stimulus type's runtime type ID */
   public static final UUID TYPE_ID = UUID.fromString("fa75a7fe-644c-4c9d-bcb6-ab3c4407e343");
 
   static final long serialVersionUID = 2085244958622361315L;

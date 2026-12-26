@@ -106,14 +106,10 @@ public class ShortStimulus extends Stimulus
 
   private short value;
 
-  /**
-   * The stimulus type name.  Used in event recordings.
-   */
+  /** The stimulus type's runtime name */
   public static final String TYPE_NAME = "ShortStimulus";
 
-  /**
-   * The stimulus type ID.  Used in receptor and transmitter specifications.
-   */
+  /** The stimulus type's runtime type ID */
   public static final UUID TYPE_ID = UUID.fromString("f8aa02a6-81e5-47e4-808a-61c13eca7ed3");
 
   static final long serialVersionUID = -6549861727892227465L;

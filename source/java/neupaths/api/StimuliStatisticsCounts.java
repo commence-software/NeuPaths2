@@ -5,6 +5,28 @@ package neupaths.api;
 
 import java.io.Serializable;
 
+/**
+ * Provides the number of stimuli received, transmitted, duplicated and dropped in the
+ * last 1 minute, 5 minutes and 10 minutes intervals.
+ *
+ * To access the counts:
+ * <ul>
+ * <li>1 minute: <i>stimuliCounts</i>.{@code received()[Bnd.ONE_MIN_INTERVAL]}</li>
+ * <li>5 minutes: <i>stimuliCounts</i>.{@code received()[Bnd.FIVE_MIN_INTERVAL]}</li>
+ * <li>10 minutes: <i>stimuliCounts</i>.{@code received()[Bnd.TEN_MIN_INTERVAL]}</li>
+ * <li>1 minute: <i>stimuliCounts</i>.{@code transmitted()[Bnd.ONE_MIN_INTERVAL]}</li>
+ * <li>5 minutes: <i>stimuliCounts</i>.{@code transmitted()[Bnd.FIVE_MIN_INTERVAL]}</li>
+ * <li>10 minutes: <i>stimuliCounts</i>.{@code transmitted()[Bnd.TEN_MIN_INTERVAL]}</li>
+ * <li>1 minute: <i>stimuliCounts</i>.{@code duplicates()[Bnd.ONE_MIN_INTERVAL]}</li>
+ * <li>5 minutes: <i>stimuliCounts</i>.{@code duplicates()[Bnd.FIVE_MIN_INTERVAL]}</li>
+ * <li>10 minutes: <i>stimuliCounts</i>.{@code duplicates()[Bnd.TEN_MIN_INTERVAL]}</li>
+ * <li>1 minute: <i>stimuliCounts</i>.{@code dropped()[Bnd.ONE_MIN_INTERVAL]}</li>
+ * <li>5 minutes: <i>stimuliCounts</i>.{@code dropped()[Bnd.FIVE_MIN_INTERVAL]}</li>
+ * <li>10 minutes: <i>stimuliCounts</i>.{@code dropped()[Bnd.TEN_MIN_INTERVAL]}</li>
+ * </ul>
+ *
+ * @author Aaron Caraveo
+ */
 public record StimuliStatisticsCounts
   (Long[] received,
    Long[] transmitted,

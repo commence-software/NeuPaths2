@@ -106,14 +106,10 @@ public class DoubleStimulus extends Stimulus
 
   private double value;
 
-  /**
-   * The stimulus type name.  Used in event recordings.
-   */
+  /** The stimulus type's runtime name */
   public static final String TYPE_NAME = "DoubleStimulus";
 
-  /**
-   * The stimulus type ID.  Used in receptor and transmitter specifications.
-   */
+  /** The stimulus type's runtime type ID */
   public static final UUID TYPE_ID = UUID.fromString("51c275ad-417e-4dcf-8c94-ab33c5cfc2c2");
 
   static final long serialVersionUID = -41117516400912230L;

@@ -6,6 +6,22 @@ package neupaths.api;
 import java.io.Serializable;
 import java.util.UUID;
 
+/**
+ * Provides accumulated statistics for a cell and individual statistics
+ * for each activator.
+ * <p>
+ * The {@link #evaluationCounts()} are the cumulative evaluation statistics
+ * across all activators, and the {@link #evaluationAverages()} are the cumulative
+ * evaluation averages across all activators.
+ * </p>
+ *
+ * @see CellActivatorStatistics
+ * @see CellNucleusStatistics
+ * @see EvaluationStatisticsCounts
+ * @see EvaluationStatisticsAverages
+ *
+ * @author Aaron Caraveo
+ */
 public record CellStatistics
   (UUID cellInstanceID,
    CellNucleusStatistics nucleusStatistics,

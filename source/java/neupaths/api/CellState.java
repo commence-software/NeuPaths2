@@ -21,7 +21,7 @@ public enum CellState
   DEGRADED,
 
   /**
-   *
+   * The cell is participating but not processing stimuli at the moment.
    */
   PAUSED,
 

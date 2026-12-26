@@ -106,14 +106,10 @@ public class FloatStimulus extends Stimulus
 
   private float value;
 
-  /**
-   * The stimulus type name.  Used in event recordings.
-   */
+  /** The stimulus type's runtime name */
   public static final String TYPE_NAME = "FloatStimulus";
 
-  /**
-   * The stimulus type ID.  Used in receptor and transmitter specifications.
-   */
+  /** The stimulus type's runtime type ID */
   public static final UUID TYPE_ID = UUID.fromString("2e236609-a372-410b-a4a9-4ec65d3283fc");
 
   static final long serialVersionUID = 7713793738194182017L;

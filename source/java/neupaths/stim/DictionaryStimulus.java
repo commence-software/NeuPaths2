@@ -100,7 +100,10 @@ public final class DictionaryStimulus extends Stimulus
   }
   
   private HashMap<String, Object> map;
-  
+
+  /** The stimulus type's runtime name */
   public static final String TYPE_NAME = "DictionaryStimulus";
+
+  /** The stimulus type's runtime type ID */
   public static final UUID TYPE_ID = UUID.fromString("e795b00a-6a62-464d-847e-aa7f6e3f31bb");
 }

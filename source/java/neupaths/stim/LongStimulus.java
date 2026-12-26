@@ -106,14 +106,10 @@ public class LongStimulus extends Stimulus
 
   private long value;
 
-  /**
-   * The stimulus type name.  Used in event recordings.
-   */
+  /** The stimulus type's runtime name */
   public static final String TYPE_NAME = "LongStimulus";
 
-  /**
-   * The stimulus type ID.  Used in receptor and transmitter specifications.
-   */
+  /** The stimulus type's runtime type ID */
   public static final UUID TYPE_ID = UUID.fromString("8590e985-9f91-4d70-b6e0-71a727f75511");
 
   static final long serialVersionUID = -2843123580165896946L;

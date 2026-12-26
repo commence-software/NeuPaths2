@@ -6,6 +6,15 @@ package neupaths.api;
 import java.io.Serializable;
 import java.util.UUID;
 
+/**
+ * Provides statistics for a binder's peer for the last 1 minute, 5 minutes
+ * and 10 minutes intervals.
+ *
+ * @see StimuliStatisticsCounts
+ * @see StimuliStatisticsAverages
+ *
+ * @author Aaron Caraveo
+ */
 public record CellBinderPeerStatistics
   (UUID binderInstanceID,
    UUID fromSynapseInstanceID,

@@ -116,14 +116,10 @@ public final class EventStimulus extends Stimulus
   private String source;
   private String details;
 
-  /**
-   * The stimulus type name.  Used in event recordings.
-   */
+  /** The stimulus type's runtime name */
   static final String TYPE_NAME = "EventStimulus";
   
-  /**
-   * The stimulus type ID.  Used in receptor and transmitter specifications.
-   */
+  /** The stimulus type's runtime type ID */
   static final UUID TYPE_ID = UUID.fromString("dcf39afe-5498-48d1-920f-8954122936e2");
 
   static final long serialVersionUID = 4083495567141928266L;

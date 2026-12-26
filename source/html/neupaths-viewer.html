@@ -239,8 +239,42 @@ function buildGraph(doc){
    edges chain, and the mesh gets real depth instead of three stars. That is
    also the only way a dial-cycle can form, which is where SCC starts to earn
    its keep. */
+/* One domain can carry several synapses: two ports on one host, or one port
+   on two hosts — which is exactly how a multi-homed build separates redundant
+   paths to the same listener. Labelling a mesh edge with the bare domain
+   throws that away, so both cables to OpsRouter read alike and pulling one has
+   no counterpart in the diagram.
+
+   Label with only the parts that actually vary inside the domain: a domain
+   with a single synapse still reads as a bare name, two ports gain ":port",
+   two hosts gain "@host". The full synapse name stays available on hover. */
+function synapseLabels(doc){
+  const byDomain = new Map();
+  for(const s of doc.Synapses || []){
+    const d = s.Domain || "";
+    if(!byDomain.has(d)) byDomain.set(d, []);
+    /* Address is "port" or "port#host" — the trailing option is the address a
+       peer dials, absent when the listener is bound to every interface. */
+    const opt = String(s.Address == null ? "" : s.Address).split("#").filter(Boolean);
+    byDomain.get(d).push({name:s.Name, port:opt[0] || "", host:opt[1] || ""});
+  }
+  const out = new Map();
+  for(const [domain, list] of byDomain){
+    const varyPort = new Set(list.map(s=>s.port)).size > 1;
+    const varyHost = new Set(list.map(s=>s.host)).size > 1;
+    for(const s of list){
+      let label = domain || s.name;
+      if(varyPort && s.port) label += ":" + s.port;
+      if(varyHost && s.host) label += "@" + s.host;
+      out.set(s.name, label);
+    }
+  }
+  return out;
+}
+
 function buildMesh(doc){
   const nodes = new Map(), edges = [];
+  const labels = synapseLabels(doc);
   for(const c of doc.Cells || []) nodes.set(c.Name, {id:c.Name, in:0, out:0});
   const touch = n => { if(!nodes.has(n)) nodes.set(n,{id:n,in:0,out:0}); return nodes.get(n); };
   for(const s of doc.Synapses || []){
@@ -249,7 +283,9 @@ function buildMesh(doc){
     for(const p of s.Peers || []){
       if(p === s.Listener) continue;          // a cell does not dial itself
       touch(p);
-      edges.push({from:p, to:s.Listener, label:s.Domain || s.Name, synapse:s.Name});
+      edges.push({from:p, to:s.Listener,
+                  label:labels.get(s.Name) || s.Domain || s.Name,
+                  synapse:s.Name});
       nodes.get(p).out++; nodes.get(s.Listener).in++;
     }
   }
@@ -637,8 +673,16 @@ function render(model, showLabels){
         const bow = e.slots > 1 ? 0.10 + (e.slot - (e.slots-1)/2) * 0.17 : 0.10;
         c = curve(a.x,a.y,tx,ty,bow);
       }
-      gEdge.appendChild(el("path",{class:"edge" + (model.conn ? " conn" : ""),
-                                   d:c.d, "marker-end":"url(#ar)", "data-i":i}));
+      const path = el("path",{class:"edge" + (model.conn ? " conn" : ""),
+                              d:c.d, "marker-end":"url(#ar)", "data-i":i});
+      /* The drawn label carries only what distinguishes this synapse within
+         its domain, so keep the full name reachable without crowding it. */
+      if(e.synapse){
+        const tip = el("title");
+        tip.textContent = e.synapse;
+        path.appendChild(tip);
+      }
+      gEdge.appendChild(path);
       mark(e.from,i); mark(e.to,i); pair(e.from,e.to);
       if(showLabels){
         const t = el("text",{class:"elabel", x:c.lx, y:c.ly - 3, "data-i":i});

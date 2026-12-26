@@ -219,8 +219,6 @@ final class Cfg_CellSystemParser
           if (scanName.getMode() != Syn_Mode.LISTENER)
             continue;
           
-          String scanSynModeless = scanName.getModelessText();
-          
           for (Mdl_Cell checkCell : cells.values())
           {
             // Exclude the cell currently being scanned
@@ -235,9 +233,7 @@ final class Cfg_CellSystemParser
                   if (checkName.getMode() != Syn_Mode.PEER)
                     continue;
     
-                  String checkSynModeless = checkName.getModelessText();
-
-                  if (checkSynModeless.equals(scanSynModeless))
+                  if (Syn_Name.sameEndpoint(scanName, checkName))
                   {
                     Mdl_Syn syn = new Mdl_Syn(scanSyn, scanCell.name);
 

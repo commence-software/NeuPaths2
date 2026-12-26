@@ -207,6 +207,42 @@ final class Syn_Name
     return getText();
   }
 
+  /* Checks if two endpoints are the same.  Network listeners must specify a
+   * port, but the address is optional (INADDR_ANY is used when omitted.)
+   * Network peers must also specify a port, but the address is optional
+   * (the address in this case is either the loopback interface or the fist
+   * configured IP address found when scanning the interfaces.)  When either
+   * address (listener or peer) is omitted, the endpoint comparison is
+   * considered unconstrained, and only the port is compared.  Local listeners
+   * and peers must specify a file path, so the logic works for them as well.
+   * Regardless of endpoint mode, the scope, type and domain must always
+   * match for a successful comparison.
+   */
+  static boolean sameEndpoint (Syn_Name listener, Syn_Name peer)
+  {
+    if (listener.getScope() != peer.getScope())
+      return false;
+
+    if (listener.getType() != peer.getType())
+      return false;
+
+    if (!listener.getDomain().equals(peer.getDomain()))
+      return false;
+
+    if (listener.optionCount() == 0 || peer.optionCount() == 0)
+      return listener.optionCount() == peer.optionCount();
+
+    // Option 0 is the port (Network) or path (Local) - always identity.
+    if (!listener.getOption(0).equals(peer.getOption(0)))
+      return false;
+
+    // Option 1 is the address.  Absent on either side means unconstrained.
+    if (listener.optionCount() < 2 || peer.optionCount() < 2)
+      return true;
+
+    return listener.getOption(1).equals(peer.getOption(1));
+  }
+  
   private Syn_Scope scope;  
   private Syn_Type type;
   private Syn_Mode mode;

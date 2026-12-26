@@ -1,6 +1,6 @@
 {
   "Format": "neupaths-topology/1",
-  "Generated": "Thu Dec 24 15:14:14 EST 2026",
+  "Generated": "Sat Dec 26 13:37:00 EST 2026",
   "Source": "cfg/System.xml",
 
   "Cells": [
@@ -209,6 +209,18 @@
             "ZA_Bridge2"
         ]
       }
+    , { "Name": "Network#Stream#Ops#30002",
+        "Scope": "Network", "Type": "Stream",
+        "Domain": "Ops", "Address": "30002",
+        "Listener": "OpsRouter",
+        "Peers": [
+            "OpsTrend"
+          , "OpsEvents"
+          , "OpsObservationBridge"
+          , "OpsConsoleIn"
+          , "OpsConsoleOut"
+        ]
+      }
     , { "Name": "Network#Stream#Ops#30001#192.168.10.9",
         "Scope": "Network", "Type": "Stream",
         "Domain": "Ops", "Address": "30001#192.168.10.9",
@@ -223,6 +235,29 @@
         "Listener": "OpsObservationBridge",
         "Peers": [
             "DataObserver_Ops"
+        ]
+      }
+    , { "Name": "Network#Stream#Zone_A#30002",
+        "Scope": "Network", "Type": "Stream",
+        "Domain": "Zone_A", "Address": "30002",
+        "Listener": "ZA_Router",
+        "Peers": [
+            "ZA_Events"
+          , "ZA_Valve"
+          , "ZA_Flow"
+          , "ZA_Pressure"
+          , "ZA_Reflex"
+          , "ZA_ObservationBridge"
+          , "ZA_Acoustic"
+        ]
+      }
+    , { "Name": "Network#Stream#Zone_A#30001",
+        "Scope": "Network", "Type": "Stream",
+        "Domain": "Zone_A", "Address": "30001",
+        "Listener": "ZA_Router",
+        "Peers": [
+            "ZA_Bridge1"
+          , "ZA_Bridge2"
         ]
       }
     , { "Name": "Network#Stream#Obs#30003#192.168.4.29",

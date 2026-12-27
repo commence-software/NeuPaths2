@@ -1,6 +1,6 @@
 {
   "Format": "neupaths-topology/1",
-  "Generated": "Sat Dec 26 13:37:00 EST 2026",
+  "Generated": "Sun Dec 27 10:21:33 EST 2026",
   "Source": "cfg/System.xml",
 
   "Cells": [
@@ -20,7 +20,6 @@
     , { "Name": "ZA_Bridge2", "Type": "Bridge" }
     , { "Name": "ZA_ObservationBridge", "Type": "Bridge" }
     , { "Name": "ZA_Acoustic", "Type": "Logic" }
-    , { "Name": "StateObserver", "Type": "Extractor" }
     , { "Name": "DataObserver_Ops", "Type": "Extractor" }
     , { "Name": "DataObserver_ZA", "Type": "Extractor" }
     , { "Name": "SensorObserver_ZA", "Type": "Extractor" }

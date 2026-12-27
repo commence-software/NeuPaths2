@@ -573,10 +573,22 @@ function layoutSystem(doc){
   }).sort((a,b)=>a.k-b.k);
   peerKey.forEach((o,i)=> pos.set(o.p, {x:170, y:slot(i,peerKey.length,H*0.94,H*0.03)}));
 
-  [...listeners].forEach(l=>{
+  /* A listener sits level with its bus, but one serving several buses sits at
+     their centroid — which can land on another listener that owns a single bus
+     halfway down the stack. Peers above take evenly spaced slots and cannot
+     collide; listeners want to stay aligned with their buses, so keep the
+     centroid as a preference and separate only where it is violated, then
+     recentre so the column does not drift down the canvas. */
+  const GAP = NH + 22;                    // box height plus room for a cut halo
+  const want = [...listeners].map(l=>{
     const ys=[]; busArr.forEach(b=>{ if(b.listeners.has(l)) ys.push(busPos.get(b.label).y); });
-    pos.set(l, {x:1060, y: ys.reduce((a,c)=>a+c,0)/ys.length});
-  });
+    return {l, y: ys.reduce((a,c)=>a+c,0)/ys.length};
+  }).sort((a,b)=>a.y-b.y);
+  const before = want.reduce((a,o)=>a+o.y,0) / (want.length || 1);
+  for(let i=1;i<want.length;i++)
+    if(want[i].y - want[i-1].y < GAP) want[i].y = want[i-1].y + GAP;
+  const drift = want.reduce((a,o)=>a+o.y,0) / (want.length || 1) - before;
+  want.forEach(o=> pos.set(o.l, {x:1060, y:o.y - drift}));
 
   return {pos, busPos, buses:busArr, kind:"system"};
 }

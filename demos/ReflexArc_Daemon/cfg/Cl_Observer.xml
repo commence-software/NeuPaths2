@@ -1,7 +1,6 @@
 <cell_cluster>
   <name>Cl_Observer</name>
   <cell_definitions>
-    <cell_definition>StateObserver.xml</cell_definition>
     <cell_definition>DataObserver_Ops.xml</cell_definition>
     <cell_definition>DataObserver_ZA.xml</cell_definition>
     <cell_definition>SensorObserver_ZA.xml</cell_definition>

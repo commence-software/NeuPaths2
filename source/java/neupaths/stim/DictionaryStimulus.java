@@ -106,4 +106,6 @@ public final class DictionaryStimulus extends Stimulus
 
   /** The stimulus type's runtime type ID */
   public static final UUID TYPE_ID = UUID.fromString("e795b00a-6a62-464d-847e-aa7f6e3f31bb");
+
+  static final long serialVersionUID = -8192195898029665110L;
 }

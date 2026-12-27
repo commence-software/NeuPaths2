@@ -176,7 +176,8 @@ scope # type # mode # domain [ # opt1 [ # opt2 ... ] ]
   type    = Stream (TCP) | Unicast (UDP) | Multicast (UDP)
   mode    = Listener | Peer
   domain  = case-sensitive name, or "@" for the global domain
-  opts    = type-specific (e.g. port, host/IP, multicast group, socket path)
+  opt1    = port (Network) | socket path (Local)   -- required
+  opt2    = host/IP or multicast group (Network)   -- optional on both modes
 
 Examples:
   Network#Stream#Listener#@#30001
@@ -184,6 +185,52 @@ Examples:
   Network#Multicast#Peer#@#30001#224.0.0.10
   Local#Stream#Listener#@#/tmp/neupaths.sock
 ```
+
+Two domain names are reserved sentinels rather than namespaces: `@` is the **global
+domain**, a wildcard matching every domain during subscription propagation, and
+`__INTERNAL__` is what a loopback spec carries because domain does not apply to one
+(see [§2.5](02-domain-model.md#25-receptors-transmitters--the-subscription-model)).
+Utilities that run their own cellular system override the domain outright — both
+`CellClusterDaemon` and `IssueCommandToDaemon` rewrite whatever is supplied to
+`Daemon:Ctrl`, so the `@` commonly written in a daemon synapse string never reaches a
+binding.
+
+#### Matching a listener to a peer
+
+A listener and a peer describe the *same* endpoint from opposite ends, and they are not
+obliged to spell it the same way. A listener may omit `opt2` to bind every interface
+(`INADDR_ANY`); a peer that omits it falls back to loopback or the first configured
+address found while scanning interfaces. Comparing the two names as strings therefore
+fails exactly when it matters most — a wildcard listener never matches a peer that names
+a destination.
+
+`Syn_Name.sameEndpoint(listener, peer)` compares the endpoint instead:
+
+| Component | Rule |
+|-----------|------|
+| scope, type, domain | must always match |
+| `opt1` — port or path | identity; always compared |
+| `opt2` — address | compared **only when both sides supply it**; absent on either side means unconstrained |
+
+The asymmetry is deliberate, and dropping the address from the comparison entirely would
+be wrong: two hosts may legitimately listen on the same port in the same domain, and
+merging them would cross-wire each one's peers to the other's listener. An address a
+listener *does* name stays part of its identity.
+
+This is what makes a **multi-homed** deployment expressible. A host reachable on two
+subnets declares one listener per endpoint address, and each remote peer dials the one
+on its own path:
+
+```
+Network#Stream#Listener#Ops#30001#192.168.10.9     <- peer on subnet 1
+Network#Stream#Listener#Ops#30001#192.168.10.13    <- peer on subnet 2
+Network#Stream#Listener#Ops#30002                  <- co-located peers, any interface
+```
+
+Those are three distinct synapses sharing a listener cell. Two independent physical paths
+to one listener are what let a redundant pair of bridges survive the loss of a cable
+rather than only the loss of a process — the analysis in
+[§8](08-tooling.md) reports the bridges as *not* cut points precisely because of it.
 
 ### Binders — the peer relationship over a synapse
 
@@ -226,6 +273,14 @@ classDiagram
 - **Listener vs Peer.** A `Listener` binder waits; when a `Peer` joins, the listener
   **spawns a new peer synapse** dedicated to that connection — the same "grow the mesh on
   contact" pattern for TCP, UDP-unicast and Unix streams.
+- **Liveness is the binder's job, not the transport's.** Every binder runs a
+  `HeartbeatMonitorThread`, and `Stream`/`Unicast` binders run a `HeartbeatThread` per
+  connection that beats every second. A peer that stops beating is expired and
+  `terminatePeer()`d, which is what demotes the cell to `DEGRADED` and starts the rejoin —
+  so a peer lost *silently*, with no socket close, is detected in seconds rather than
+  whenever TCP eventually gives up. `Bnd_MulticastPeer` has no heartbeat; it is
+  connectionless and has no peer relationship to keep alive. Intervals and thread counts
+  are in [§5.3](05-execution-model.md#53-thread-inventory).
 - **Design patterns:** *Abstract Factory* (`Syn_Factory`, `Bnd_Factory`), *Strategy* (the
   synapse/binder subclasses per transport), *State* (`Syn_State` lifecycle), and the JDK
   *Cleaner* pattern for deterministic channel cleanup.

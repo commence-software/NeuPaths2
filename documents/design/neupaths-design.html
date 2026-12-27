@@ -263,6 +263,7 @@
     <li><a href="#execution"><span class="n">05</span>Execution model</a></li>
     <li><a href="#casestudy"><span class="n">06</span>Load balancing</a></li>
     <li><a href="#reflexarc"><span class="n">07</span>Reflex arc</a></li>
+    <li><a href="#tooling"><span class="n">08</span>Analysis &amp; viewer</a></li>
   </ol></nav>
 
   <main>
@@ -634,6 +635,11 @@
       neither asks the application to track what it has already seen. Transaction filtering is
       opt-in via <code>TransactionFilter.ENABLED</code> on a logic, loopback or map subscription
       (<code>&lt;filter_transactions&gt;</code> in a cell definition).</p>
+    <p>Neither scope treats a filtered duplicate as a <em>fault</em>. Both report at
+      <code>RUNTIME</code> — off by default, and guarded so the message is never assembled when
+      it is off — rather than at <code>WARNING</code>: there is nothing for an operator to act
+      on, because the runtime has already done the right thing. On a redundant path it is the
+      common case, not the exceptional one.</p>
     <div class="callout">
       <div class="eyebrow">Why it matters</div>
       <p>Because a duplicate costs nothing, <b>you can afford to do the work twice.</b> Run two
@@ -783,7 +789,13 @@
         </svg>
       </div>
       <figcaption><b>Fig 3.2 · Transport hierarchies.</b> Synapse names encode everything:
-        <code>scope#type#mode#domain#opts</code>, e.g. <code>Network#Stream#Listener#@#30001</code>.</figcaption>
+        <code>scope#type#mode#domain#opt1[#opt2]</code>, e.g.
+        <code>Network#Stream#Listener#@#30001</code>. A listener and a peer describe one endpoint
+        from opposite ends and need not spell it alike — a listener may omit the address to bind
+        every interface — so <code>Syn_Name.sameEndpoint</code> pairs them on scope, type, domain
+        and port, comparing the address only when both sides constrain it. That is what lets a
+        multi-homed host declare one listener per endpoint address and give a redundant pair of
+        bridges two genuinely independent physical paths.</figcaption>
     </figure>
 
     <div class="grid g2">
@@ -1036,6 +1048,9 @@
         <tr><td><code>ListenThread</code></td><td>Binder</td><td class="center">1 / listener</td><td>Accepts joins; spawns a <code>PeerThread</code> per connection.</td></tr>
         <tr><td><code>PeerThread</code></td><td>Binder</td><td class="center">1 / peer</td><td>Blocks on <code>synapse.receive()</code>; calls <code>nucleus.receiveMessage()</code>.</td></tr>
         <tr><td><code>SubscriptionRefreshThread</code></td><td>Binder</td><td class="center">1 / binder</td><td>Re-advertises subscriptions to peers — keeps the mesh wired and self-healing.</td></tr>
+        <tr><td><code>HeartbeatThread</code></td><td>Binder</td><td class="center">1 / peer</td><td>Sends <code>Msg_Heartbeat</code> every 1000 ms on <code>Stream</code> and <code>Unicast</code> binders. A listener holds its first beat 750 ms so it cannot overtake the phase-2 join ack.</td></tr>
+        <tr><td><code>HeartbeatMonitorThread</code></td><td>Binder</td><td class="center">1 / binder</td><td>Scans every 1250 ms and terminates any peer whose last beat is older than 1500 ms — the detector behind silent peer death.</td></tr>
+        <tr><td><code>StatisticsThread</code></td><td>Nucleus</td><td class="center">1</td><td>Every 60 s, rolls counters up one level (synapse → binder → nucleus) and forward one interval. The minute tick is the time base for the 1/5/10-minute windows.</td></tr>
       </tbody>
     </table></div>
 
@@ -1661,11 +1676,89 @@ WATCHDOG: sensor ZA_Flow RECOVERED</pre>
       (same chaos script against a hub-and-spoke build) remains future work.</p>
   </section>
 
+  <!-- ============ 08 ANALYSIS & VIEWER ============ -->
+  <section id="tooling">
+    <div class="sec-head"><span class="num">08</span><span class="eyebrow">Static analysis &amp; visualization</span></div>
+    <h2>Making a declared topology visible</h2>
+    <p class="lede">A system is declared across dozens of files — one definition per cell, per
+      cluster, per system — and the shape that emerges from them is stated in none of them.
+      Two tools recover it <b>before anything is deployed</b>.</p>
+
+    <figure>
+      <div class="fig-scroll">
+        <svg viewBox="0 0 820 150" role="img" aria-label="Pipeline: configuration and user classes into AnalyzeCellSystem, out as a topology document, into the viewer">
+          <g>
+            <rect class="node" x="10" y="44" width="140" height="58" rx="8"/>
+            <text class="s" x="80" y="68" text-anchor="middle">cfg/System.xml</text>
+            <text class="s" x="80" y="84" text-anchor="middle" fill="var(--ink-3)">+ cluster &amp; cell defs</text>
+            <rect class="node" x="10" y="112" width="140" height="30" rx="8" stroke-dasharray="4 3"/>
+            <text class="s" x="80" y="131" text-anchor="middle" fill="var(--ink-3)">user classes</text>
+            <rect class="node" x="210" y="44" width="150" height="58" rx="8"/>
+            <text class="s" x="285" y="70" text-anchor="middle">AnalyzeCellSystem</text>
+            <text class="s" x="285" y="86" text-anchor="middle" fill="var(--ink-3)">validate · 3 passes</text>
+            <rect class="node" x="420" y="44" width="150" height="58" rx="8"/>
+            <text class="s" x="495" y="70" text-anchor="middle">neupaths-topology/1</text>
+            <text class="s" x="495" y="86" text-anchor="middle" fill="var(--ink-3)">one JSON document</text>
+            <rect class="node" x="630" y="44" width="170" height="58" rx="8"/>
+            <text class="s" x="715" y="70" text-anchor="middle">neupaths-viewer.html</text>
+            <text class="s" x="715" y="86" text-anchor="middle" fill="var(--ink-3)">dataflow · system · findings</text>
+            <line class="rel" x1="150" y1="73" x2="210" y2="73"/>
+            <line class="rel" x1="150" y1="127" x2="180" y2="127" stroke-dasharray="4 3"/>
+            <line class="rel" x1="180" y1="127" x2="180" y2="90" stroke-dasharray="4 3"/>
+            <line class="rel" x1="180" y1="90" x2="210" y2="90" stroke-dasharray="4 3"/>
+            <line class="rel" x1="360" y1="73" x2="420" y2="73"/>
+            <line class="rel" x1="570" y1="73" x2="630" y2="73"/>
+          </g>
+          <text class="s" x="410" y="24" text-anchor="middle" fill="var(--ink-3)">Static analysis of what the configuration says — nothing is connected to a running system</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig 8.1 · The analysis pipeline.</b> User classes are dashed because they are
+        needed for one specific reason: an activator declared as a class name plus
+        <code>&lt;default/&gt;</code> carries its own wiring, so the analyzer instantiates it and asks.</figcaption>
+    </figure>
+
+    <div class="grid g2">
+      <div class="card"><h4>Pass 1 · cells</h4><p>Every cell reachable from the system definition.
+        The registry is authoritative, which is what lets the viewer tell <em>absent</em> from
+        <em>unreferenced</em>.</p></div>
+      <div class="card"><h4>Pass 2 · dataflow</h4><p>Each subscription resolved against the producers
+        matching it — including regex producers, so a fleet subscription expands to every member.</p></div>
+      <div class="card"><h4>Pass 3 · synapses</h4><p>Each listener paired with every peer naming the
+        same endpoint, via <code>Syn_Name.sameEndpoint</code> rather than string equality.</p></div>
+      <div class="card"><h4>What it cannot see</h4><p>Wiring built in Java outside a cell definition,
+        and any synapse whose counterpart belongs to <em>another</em> cellular system — a daemon
+        control plane, a console app — which pairs with nothing and is dropped.</p></div>
+    </div>
+
+    <h3>The two depictions</h3>
+    <p>The <b>dataflow view</b> shows cells and the stimuli between them. It condenses the graph to
+      its strongly-connected components and lays any multi-cell component out as a ring: a cyclic
+      control system has no meaningful top or bottom, so a layered layout would invent one. A
+      producer strip carries one chip per <code>(cell, transmitter)</code> — hover to trace its
+      fan-out, counting <em>cells reached</em> so chips compare with one another.</p>
+    <p>The <b>system view</b> shows the same cells connected by synapses instead, as a cell-to-cell
+      mesh or as buses, chosen automatically by whether any cell both listens and dials — that is
+      what gives the graph depth rather than a set of stars.</p>
+
+    <div class="callout">
+      <div class="eyebrow">Why it matters</div>
+      <p>Cut cells come from an articulation-point pass over the connectivity graph, and the
+        <b>absence</b> of a cell from that list is the useful result. A redundant pair of bridges
+        reported as <em>not</em> cut points is the redundancy claim demonstrated from the declared
+        topology rather than asserted — and the same pass makes a <em>missing</em> synapse obvious,
+        because the mesh fragments into islands and the cells that should have been joined turn up
+        stranded.</p>
+    </div>
+
+    <p>Format reference, findings catalogue and the limits of configuration-driven analysis:
+      <code>documents/design/08-tooling.md</code>.</p>
+  </section>
+
   </main>
 </div></div>
 
 <footer><div class="wrap">
-  <span>NeuPaths v2.1.0 · Software Design Documentation</span>
+  <span>NeuPaths v2.2.0 · Software Design Documentation</span>
   <span>Reconstructed from source · 183 files · neupaths.api / .stim / .util</span>
   <span>© Commence Software LLC · PolyForm Shield 1.0.0</span>
 </div></footer>

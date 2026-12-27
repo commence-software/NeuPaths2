@@ -291,7 +291,7 @@ itself rather than any deregistration message. Three places now check that the c
 In practice an operator reaches this through the daemon control plane rather than in code —
 `IssueCommandToDaemon pause cell <daemon> <cluster> <cellName>`, where `cellName` is a
 regular expression, so a whole slice of a pool can be drained in one command (see
-[§3.6](03-subsystems.md#36-utilities--the-daemon-control-plane)).
+[§3.6](03-subsystems.md#36-utilities--the-daemon-control-plane-neupathsutil)).
 
 The result is a drain rather than a cut-off: the controller is never told that a worker
 paused, it simply stops seeing credits from it and matchmaking naturally routes work to the
@@ -400,7 +400,7 @@ the extractor filtering the second response. The pool version is the same shape 
 > **This does not help with overload.** Redundancy addresses *independent* failure; saturation is
 > a *common-mode* failure. Two pools fed the same requests fall behind identically and
 > simultaneously, at 2× the resource cost for 1× the throughput — see
-> [§5.7](05-execution-model.md#57-sharp-edges).
+> [§5.8](05-execution-model.md#58-sharp-edges).
 
 ## 6.9 Where to look in the source
 

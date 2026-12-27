@@ -1,6 +1,6 @@
 # NeuPaths Software Design Documentation
 
-**Version 2.1.0 · Generated from `source/java` · UML diagrams in [Mermaid](https://mermaid.js.org/) (renders natively on GitHub)**
+**Version 2.2.0 · Generated from `source/java` · UML diagrams in [Mermaid](https://mermaid.js.org/) (renders natively on GitHub)**
 
 This documentation reconstructs the software design of the NeuPaths framework from its
 source code. NeuPaths is a **broker-less framework for event-driven, distributed and
@@ -22,6 +22,7 @@ There is no central broker — routing, subscription and duplicate-filtering hap
 | 5 | [Execution Model — Threads & Dataflow](05-execution-model.md) | Pipeline · Activity | The multi-threaded model: the staged producer/consumer pipeline, the full thread inventory, the receptor-completion firing gate, and concurrency guarantees and sharp edges. |
 | 6 | [Case Study — Load Balancing](06-case-study-load-balancing.md) | Dataflow · Sequence · State | A close reading of `LoadControllerCell`/`LoadBalancedCell`: six activators and two loopback subscriptions composed into a distributed state machine, plus the reusable techniques it demonstrates. |
 | 7 | [Case Study — The Reflex Arc](07-case-study-reflex-arc.md) | Topology · Sequence · State | A built-and-verified showcase (`demos/ReflexArc/`): a local control loop that keeps protecting a simulated plant while partitioned from its "brain" — dual-bridge redundancy, a sensor-liveness watchdog, capability gating, and zero-config zone cloning. |
+| 8 | [Static Analysis & Visualization](08-tooling.md) | Pipeline | The tooling that makes a declared topology visible: `AnalyzeCellSystem`, the `neupaths-topology/1` document format, and the standalone viewer — including the connectivity and cut-point analysis that demonstrates a redundancy claim instead of asserting it. |
 
 ## The vocabulary at a glance
 

@@ -343,16 +343,10 @@ abstract class Bnd_Binder
       for (Bnd_PeerInfo peerInfo : peerInfoMap.values())
       {
         if (peerInfo.fromPeerSynapse != null)
-        {
-          stats.accumulate(peerInfo.fromPeerSynapse.stats.snapshot());
           peerInfo.fromPeerSynapse.stats.promote();
-        }
 
         if (peerInfo.toPeerSynapse != null)
-        {
-          stats.accumulate(peerInfo.toPeerSynapse.stats.snapshot());
           peerInfo.toPeerSynapse.stats.promote();
-        }
       }
     }
     finally

@@ -82,14 +82,30 @@ Threads present in one running cell:
 | `TransmitThread` | Nucleus | 1 | long-lived | Outbound serializer: drain `xmitQueue`, hand to binders. |
 | `StimuliHistoryThread` | Nucleus | 1 | long-lived | Evicts expired ids from the duplicate-detection journal (the `duplicateDetectionInterval` window). |
 | `SubscriptionTraceThread` | Nucleus | 0 or 1 | long-lived | Periodic subscription tracing (only if that interval is set). |
+| `StatisticsThread` | Nucleus | 1 | long-lived | Wakes every 60 s and rolls the statistics counters up one level and forward one interval — the time base for every window in [§5.7](#57-statistics--the-observability-surface). |
 | `ListenThread` | Binder | 1 per listener synapse | long-lived | Accepts joins; spawns a `PeerThread` per connection. |
 | `PeerThread` | Binder | 1 per connected peer | long-lived | Blocks on `synapse.receive()`; calls `nucleus.receiveMessage()`. |
 | `SubscriptionRefreshThread` | Binder | 1 per binder | long-lived | Periodically re-advertises this cell's subscriptions to peers — keeps the dynamic mesh wired and self-healing. |
+| `HeartbeatThread` | Binder | **1 per connected peer** on a listener; 1 on a peer binder | long-lived | Sends `Msg_Heartbeat` every 1000 ms. Present on `Stream` and `Unicast` binders; multicast is connectionless and has none. On a listener the first beat is held back 750 ms so it cannot overtake the phase‑2 join ack. |
+| `HeartbeatMonitorThread` | Binder | 1 per binder | long-lived | Scans every 1250 ms while the binder is `ONLINE` and calls `terminatePeer()` on any connected peer whose last beat is older than 1500 ms — the liveness detector behind peer death. |
 
 > **Rough count.** A cell with **A** activators and **P** live peer connections runs about
-> **A** activator threads + **4** nucleus threads + per-binder threads (`listener + P peers +
-> refresh`). Every cell auto-adds an `Actv_CycleDetection`, so `A ≥ 1` always. Independent
-> cells share no state and run fully concurrently.
+> **A** activator threads + **4** nucleus threads (5 with subscription tracing enabled) +
+> per-binder threads. A binder costs `refresh + heartbeat monitor` plus, on a listener, a
+> `ListenThread` and then both a `PeerThread` *and* a `HeartbeatThread` for each peer — so
+> **3 + 2P** on a listener binder and **4** on a peer binder. Every cell auto-adds an
+> `Actv_CycleDetection`, so `A ≥ 1` always. Independent cells share no state and run fully
+> concurrently.
+
+The three heartbeat intervals are a set, and the margins between them are the point: beats
+leave every **1000 ms**, a peer expires once its last beat is **1500 ms** old, and the monitor
+looks every **1250 ms**. A single dropped beat is therefore survivable and two are not, with
+detection landing between 1500 ms and 2750 ms after the last beat received. That is what
+converts a peer that died *silently* — a pulled cable, a halted host, a process killed without
+a socket close — into a `terminatePeer()`, and from there into the `DEGRADED` state and the
+rejoin attempt that heals the mesh. Without it, a half-open connection would sit sending into
+a black hole until TCP itself gave up, which on default Linux settings is on the order of
+fifteen minutes.
 
 ## 5.4 The dataflow gate
 
@@ -155,7 +171,69 @@ itself to the mesh on the way back overrides `resume()`, calls `super.resume()` 
 transmits — which is exactly how a `LoadBalancedCell` rejoins its controller's worker pool
 (see [§6](06-case-study-load-balancing.md)).
 
-## 5.7 Sharp edges
+## 5.7 Statistics & the observability surface
+
+Counters are kept at four places, each measuring what only it can see:
+
+| Level | Class | Counts | Source |
+|-------|-------|--------|--------|
+| Synapse | `Syn_Statistics` | received, transmitted | incremented as each message crosses the wire |
+| Binder | `Bnd_Statistics` | + duplicates, dropped | rx/tx rolled up from its peers' synapses; dup/drop incremented **by the nucleus**, because only the dedup check knows a message is redundant |
+| Nucleus | `Nuc_Statistics` | all four | rolled up from every binder |
+| Activator | `Actv_Statistics` | evaluations | incremented per `evaluate()` |
+
+A synapse reports zero duplicates and zero drops by construction — it has no dedup check, so
+those columns are zero-filled rather than absent.
+
+### The time base
+
+`StatisticsThread` wakes every **60 s** and performs two steps, in this order:
+
+1. `accumulateStats()` — each level adds the level below it into its own live counter.
+2. `promoteStats()` — each level pushes that live counter onto the head of its interval
+   rings and resets it to zero.
+
+The order is load-bearing: the nucleus samples a binder immediately after the binder has
+pulled from its synapses, so accumulation must happen before promotion or every level would
+lag a full cycle behind the one beneath it. Equally, **each level must pull exactly once per
+tick** — a snapshot is non-destructive (`Stat_Accumulator.get()` does not clear `current`), so
+pulling twice silently doubles that level's figures while leaving the levels above and below
+it correct.
+
+### Windows, not totals
+
+`Stat_Accumulator` holds rings of **1, 5 and 10** entries. Because promotion is minutely,
+those are the 1-, 5- and 10-minute windows the records expose. Two consequences worth
+knowing:
+
+- **There is no lifetime total.** `counts()` sums a ring, so every figure is a *trailing
+  window*. A count that stops rising has gone quiet; a count that returns to zero means
+  nothing happened in that window, not that nothing ever did.
+- **Averages divide by filled slots, not by window length.** A cell three minutes old
+  reports a true three-minute average in its 5- and 10-minute columns rather than one
+  diluted by seven empty slots.
+
+### The records
+
+`Cell.retrieveStatistics()` is public and returns a serializable tree that mirrors the levels
+above:
+
+```
+CellStatistics
+├── evaluationCounts / evaluationAverages        (cell-wide activator totals)
+├── CellActivatorStatistics[]                    one per activator
+└── CellNucleusStatistics
+    ├── counts / averages                        StimuliStatistics{Counts,Averages}
+    └── CellBinderStatistics[]                   one per binder, named by synapse
+        ├── counts / averages
+        └── CellBinderPeerStatistics[]           one per peer, with local/remote names
+```
+
+Every node is `Serializable`, which is what lets `CellStatisticsStim` carry a whole snapshot
+across the mesh as an ordinary stimulus — so a cell's own telemetry travels the same way its
+data does, and an observer subscribes to it like anything else.
+
+## 5.8 Sharp edges
 
 - **No backpressure.** All queues are unbounded `LinkedList`s. A slow activator grows its own
   queue without throttling upstream — watch this under sustained overload.

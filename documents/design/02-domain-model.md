@@ -362,6 +362,18 @@ classDiagram
 
 - **Receptor mode** `BUFFERED` queues arriving stimuli; `NON_BUFFERED` keeps only the
   latest — the choice governs back-pressure vs. freshness at each input.
+- **A loopback carries no meaningful domain.** It never leaves its cell, so there is
+  nothing for a domain to scope — but the spec must still name one. It names
+  `Syn.INTERNAL_DOMAIN` (`__INTERNAL__`), *not* the global domain `@`. The two are
+  different ideas and are worth keeping apart: `@` is a **wildcard** that matches every
+  domain during subscription propagation ([`Bnd_Binder:269`](../../source/java/neupaths/api/Bnd_Binder.java#L269)),
+  so using it to mean "not applicable" spells a non-answer as the most permissive answer
+  available. Nothing ever behaved differently — the line below it excludes loopbacks from
+  propagation via `isLoopback()` whatever the domain says — but a generated topology
+  reported `@` where it meant "internal", and a reader had no way to tell which sense was
+  intended. The sentinel is applied wherever a loopback spec is built: the XML handler,
+  `LogicLoopbackSubscriptionSpec`, the injected `PulsedActivator` loopback in the logic,
+  custom and load-balanced parsers, and the `Nuc_SubscriptionInfo` default.
 
 ### Duplicate filtering at two scopes — the redundancy primitive
 
@@ -377,6 +389,15 @@ Both are **time-windowed** rather than unbounded: the nucleus ages out its stimu
 the activator ages out transaction history after `transactionHistoryWindowMs` (default 30 s).
 Neither grows without limit, and neither needs the application to track what it has already
 seen.
+
+Neither scope treats a filtered duplicate as a fault, and the logging reflects that: both
+report at `RUNTIME` — off by default, and guarded so the message is not even assembled when
+it is off — rather than at `WARNING`. There is nothing for an operator to act on, because
+the runtime has already done the right thing; the filter is load-bearing design, not an
+anomaly report. On a redundant path it is also the *common* case rather than the
+exceptional one. Under ReflexArc's dual bridge it fires for every reading at every Ops-side
+cell ([§7.6](07-case-study-reflex-arc.md)), which at `WARNING` would be a continuous stream
+of alarms announcing correct behaviour.
 
 Transaction filtering is opt-in because it is not always wanted — enable it with
 `TransactionFilter.ENABLED` on a logic, loopback or map subscription (`<filter_transactions>` in
@@ -512,7 +533,7 @@ value, `get()`/`set()` accessors, `equals`/`hashCode`/`toString`, and two static
 `TYPE_NAME` (String) and `TYPE_ID` (a fixed `UUID`). The `TYPE_ID` is how the framework and
 subscriptions identify stimulus types across the wire without relying on class names. New
 custom stimulus types are generated with `GenerateStimulusType`, which stamps a fresh
-`TYPE_ID` (see [§3.6](03-subsystems.md#36-utilities--the-daemon-control-plane)).
+`TYPE_ID` (see [§3.6](03-subsystems.md#36-utilities--the-daemon-control-plane-neupathsutil)).
 
 **`DictionaryStimulus` — the one open-ended member.** Where the other `neupaths.stim` types
 wrap a single Java primitive, `DictionaryStimulus` (`final`) carries a

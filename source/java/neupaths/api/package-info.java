@@ -208,7 +208,7 @@
  * </tr>
  * <tr valign=top>
  * <td><i>ttl</i></td>
- * <td>Multicast TTL (numeric value between 1 and 255.)</td>
+ * <td>Multicast TTL (numeric value between 1 and 255.) The default Multicast TTL is 1.</td>
  * </tr>
  * </table>
  * </ul>
